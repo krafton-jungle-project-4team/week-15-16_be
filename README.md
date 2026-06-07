@@ -31,6 +31,17 @@
 $ npm install
 ```
 
+## Local database
+
+```bash
+$ docker compose up -d
+$ docker compose ps
+```
+
+The local TypeORM configuration uses `synchronize: true` for early
+development convenience. For production, prefer TypeORM migrations instead of
+schema synchronization.
+
 ## Compile and run the project
 
 ```bash

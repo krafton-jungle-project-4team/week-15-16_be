@@ -1,8 +1,30 @@
+import { ValidationPipe } from '@nestjs/common';
+import { ConfigService } from '@nestjs/config';
 import { NestFactory } from '@nestjs/core';
 import { AppModule } from './app.module';
 
 async function bootstrap() {
   const app = await NestFactory.create(AppModule);
-  await app.listen(process.env.PORT ?? 3000);
+  const configService = app.get(ConfigService);
+  const frontendOrigin = configService.get<string>(
+    'FRONTEND_ORIGIN',
+    'http://localhost:5173',
+  );
+  const port = Number(configService.get<string>('PORT', '3001'));
+
+  app.enableCors({
+    origin: frontendOrigin,
+    credentials: true,
+  });
+
+  app.useGlobalPipes(
+    new ValidationPipe({
+      whitelist: true,
+      forbidNonWhitelisted: true,
+      transform: true,
+    }),
+  );
+
+  await app.listen(port);
 }
 bootstrap();
