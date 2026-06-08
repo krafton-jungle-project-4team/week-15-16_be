@@ -12,6 +12,8 @@
     "start:dev": "nest start --watch",
     "start:debug": "nest start --debug --watch",
     "start:prod": "node dist/main",
+    "db:init": "docker compose exec -T postgres psql -U postgres -d ai_board < scripts/db/init.sql",
+    "db:seed": "docker compose exec -T postgres psql -U postgres -d ai_board < scripts/db/seed.sql",
     "lint": "eslint \"{src,apps,libs,test}/**/*.ts\" --fix",
     "test": "jest",
     "test:watch": "jest --watch",
