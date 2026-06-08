@@ -1,8 +1,19 @@
-import { Body, Controller, Get, Param, ParseIntPipe, Post } from '@nestjs/common';
+import {
+  Body,
+  Controller,
+  Delete,
+  Get,
+  Param,
+  ParseIntPipe,
+  Patch,
+  Post,
+} from '@nestjs/common';
 import { CurrentUser } from '../auth/decorators/current-user.decorator';
 import { Public } from '../auth/decorators/public.decorator';
 import { CreatePostDto } from './dto/create-post.dto';
+import { DeletePostResponseDto } from './dto/delete-post-response.dto';
 import { PostResponseDto } from './dto/post-response.dto';
+import { UpdatePostDto } from './dto/update-post.dto';
 import { PostsService } from './posts.service';
 
 @Controller('posts')
@@ -27,5 +38,22 @@ export class PostsController {
   @Get(':id')
   findOne(@Param('id', ParseIntPipe) id: number): Promise<PostResponseDto> {
     return this.postsService.findOne(id);
+  }
+
+  @Patch(':id')
+  update(
+    @Param('id', ParseIntPipe) id: number,
+    @CurrentUser('id') authorId: number,
+    @Body() updatePostDto: UpdatePostDto,
+  ): Promise<PostResponseDto> {
+    return this.postsService.update(id, authorId, updatePostDto);
+  }
+
+  @Delete(':id')
+  remove(
+    @Param('id', ParseIntPipe) id: number,
+    @CurrentUser('id') authorId: number,
+  ): Promise<DeletePostResponseDto> {
+    return this.postsService.remove(id, authorId);
   }
 }
