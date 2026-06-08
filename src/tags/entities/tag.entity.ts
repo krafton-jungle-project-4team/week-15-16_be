@@ -5,7 +5,7 @@ import {
   OneToMany,
   PrimaryGeneratedColumn,
 } from 'typeorm';
-import { PostTag } from '../../post/repository/post-tag.entity';
+import { PostTag } from '../../posts/entities/post-tag.entity';
 
 @Entity('tags')
 export class Tag {

@@ -6,7 +6,7 @@ import {
   ManyToOne,
   PrimaryGeneratedColumn,
 } from 'typeorm';
-import { Tag } from '../../tags/repository/tag.entity';
+import { Tag } from '../../tags/entities/tag.entity';
 import { Post } from './post.entity';
 
 @Index(['post', 'tag'], { unique: true })

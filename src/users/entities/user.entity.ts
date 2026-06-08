@@ -6,8 +6,8 @@ import {
   PrimaryGeneratedColumn,
   UpdateDateColumn,
 } from 'typeorm';
-import { Comment } from '../../comments/repository/comment.entity';
-import { Post } from '../../post/repository/post.entity';
+import { Comment } from '../../comments/entities/comment.entity';
+import { Post } from '../../posts/entities/post.entity';
 
 @Entity('users')
 export class User {

@@ -8,8 +8,8 @@ import {
   PrimaryGeneratedColumn,
   UpdateDateColumn,
 } from 'typeorm';
-import { Comment } from '../../comments/repository/comment.entity';
-import { User } from '../../user/repository/user.entity';
+import { Comment } from '../../comments/entities/comment.entity';
+import { User } from '../../users/entities/user.entity';
 import { PostTag } from './post-tag.entity';
 
 @Entity('posts')
