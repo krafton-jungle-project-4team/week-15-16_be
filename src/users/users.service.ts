@@ -5,8 +5,8 @@ import { User } from './entities/user.entity';
 
 type CreateUserParams = {
   email: string;
-  passwordHash: string;
   nickname: string;
+  passwordHash: string;
 };
 
 @Injectable()
@@ -22,6 +22,10 @@ export class UsersService {
 
   findByEmail(email: string): Promise<User | null> {
     return this.usersRepository.findOne({ where: { email } });
+  }
+
+  findByNickname(nickname: string): Promise<User | null> {
+    return this.usersRepository.findOne({ where: { nickname } });
   }
 
   async create(params: CreateUserParams): Promise<User> {
