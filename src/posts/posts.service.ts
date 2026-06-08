@@ -94,7 +94,7 @@ export class PostsService {
     return DeletePostResponseDto.fromId(id);
   }
 
-  private async findPostEntityById(id: number): Promise<Post> {
+  async findPostEntityById(id: number): Promise<Post> {
     const post = await this.postsRepository.findOne({
       where: { id },
       relations: {
@@ -113,6 +113,5 @@ export class PostsService {
     if (post.author.id !== authorId) {
       throw new ForbiddenException('게시글 작성자만 요청할 수 있습니다.');
     }
-
   }
 }
