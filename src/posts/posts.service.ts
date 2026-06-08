@@ -31,16 +31,48 @@ export class PostsService {
     });
     const savedPost = await this.postsRepository.save(post);
 
+    return this.toPostResponse(savedPost, author);
+  }
+
+  async findAll(): Promise<PostResponseDto[]> {
+    const posts = await this.postsRepository.find({
+      relations: {
+        author: true,
+      },
+      order: {
+        createdAt: 'DESC',
+      },
+    });
+
+    return posts.map((post) => this.toPostResponse(post));
+  }
+
+  async findOne(id: number): Promise<PostResponseDto> {
+    const post = await this.postsRepository.findOne({
+      where: { id },
+      relations: {
+        author: true,
+      },
+    });
+
+    if (!post) {
+      throw new NotFoundException('게시글을 찾을 수 없습니다.');
+    }
+
+    return this.toPostResponse(post);
+  }
+
+  private toPostResponse(post: Post, author = post.author): PostResponseDto {
     return {
-      id: savedPost.id,
-      title: savedPost.title,
-      content: savedPost.content,
+      id: post.id,
+      title: post.title,
+      content: post.content,
       author: {
         id: author.id,
         nickname: author.nickname,
       },
-      createdAt: savedPost.createdAt,
-      updatedAt: savedPost.updatedAt,
+      createdAt: post.createdAt,
+      updatedAt: post.updatedAt,
     };
   }
 }
