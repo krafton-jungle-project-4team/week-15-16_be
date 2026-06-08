@@ -9,7 +9,7 @@ export type JwtPayload = {
   nickname: string;
 };
 
-export type CurrentUser = {
+export type AuthenticatedUser = {
   id: number;
   email: string;
   nickname: string;
@@ -25,7 +25,7 @@ export class JwtStrategy extends PassportStrategy(Strategy) {
     });
   }
 
-  validate(payload: JwtPayload): CurrentUser {
+  validate(payload: JwtPayload): AuthenticatedUser {
     return {
       id: payload.sub,
       email: payload.email,

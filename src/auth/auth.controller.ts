@@ -1,11 +1,11 @@
 import { Body, Controller, Get, Post } from '@nestjs/common';
 import { AuthService } from './auth.service';
-import { CurrentUserInfo } from './decorators/current-user.decorator';
+import { CurrentUser } from './decorators/current-user.decorator';
 import { Public } from './decorators/public.decorator';
 import { LoginDto } from './dto/login.dto';
 import { MeResponseDto } from './dto/me-response.dto';
 import { SignUpDto } from './dto/sign-up.dto';
-import type { CurrentUser } from './strategies/jwt.strategy';
+import type { AuthenticatedUser } from './strategies/jwt.strategy';
 
 @Controller('auth')
 export class AuthController {
@@ -24,7 +24,7 @@ export class AuthController {
   }
 
   @Get('me')
-  getMe(@CurrentUserInfo() currentUser: CurrentUser): MeResponseDto {
+  getMe(@CurrentUser() currentUser: AuthenticatedUser): MeResponseDto {
     return currentUser;
   }
 }
