@@ -59,6 +59,22 @@ VALUES
     1,
     now(),
     now()
+  ),
+  (
+    4,
+    'pg_trgm title search',
+    'Search requests can target the title field, content field, or both fields.',
+    3,
+    now(),
+    now()
+  ),
+  (
+    5,
+    'Velog style tag filtering',
+    'Posts with the same normalized tag can be listed together later.',
+    2,
+    now(),
+    now()
   );
 
 INSERT INTO post_tags (id, post_id, tag_id, created_at)
@@ -68,13 +84,18 @@ VALUES
   (3, 2, 2, now()),
   (4, 2, 4, now()),
   (5, 3, 3, now()),
-  (6, 3, 4, now());
+  (6, 3, 4, now()),
+  (7, 4, 3, now()),
+  (8, 4, 4, now()),
+  (9, 5, 1, now()),
+  (10, 5, 4, now());
 
 INSERT INTO comments (id, content, author_id, post_id, created_at, updated_at)
 VALUES
   (1, 'Module import/export feels similar to explicit bean visibility.', 2, 1, now(), now()),
   (2, 'The mapping entity version is easier to extend later.', 1, 2, now(), now()),
-  (3, 'This helps when checking API responses with real-looking data.', 3, 3, now(), now());
+  (3, 'This helps when checking API responses with real-looking data.', 3, 3, now(), now()),
+  (4, 'The title/content search split is easy to verify with this seed.', 1, 4, now(), now());
 
 SELECT setval(pg_get_serial_sequence('users', 'id'), (SELECT max(id) FROM users));
 SELECT setval(pg_get_serial_sequence('tags', 'id'), (SELECT max(id) FROM tags));

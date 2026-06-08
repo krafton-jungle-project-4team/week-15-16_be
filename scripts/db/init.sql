@@ -4,6 +4,8 @@ DROP TABLE IF EXISTS posts;
 DROP TABLE IF EXISTS tags;
 DROP TABLE IF EXISTS users;
 
+CREATE EXTENSION IF NOT EXISTS pg_trgm;
+
 CREATE TABLE users (
   id SERIAL PRIMARY KEY,
   email VARCHAR(255) NOT NULL UNIQUE,
@@ -24,6 +26,14 @@ CREATE TABLE posts (
     FOREIGN KEY (author_id)
     REFERENCES users (id)
 );
+
+CREATE INDEX IF NOT EXISTS posts_title_trgm_idx
+  ON posts
+  USING GIN (title gin_trgm_ops);
+
+CREATE INDEX IF NOT EXISTS posts_content_trgm_idx
+  ON posts
+  USING GIN (content gin_trgm_ops);
 
 CREATE TABLE tags (
   id SERIAL PRIMARY KEY,

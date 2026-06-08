@@ -13,6 +13,8 @@ import { CurrentUser } from '../auth/decorators/current-user.decorator';
 import { Public } from '../auth/decorators/public.decorator';
 import { CreatePostDto } from './dto/create-post.dto';
 import { DeletePostResponseDto } from './dto/delete-post-response.dto';
+import { FindPostsQueryDto } from './dto/find-posts-query.dto';
+import { PaginatedPostResponseDto } from './dto/paginated-post-response.dto';
 import { PostResponseDto } from './dto/post-response.dto';
 import { UpdatePostDto } from './dto/update-post.dto';
 import { PostsService } from './posts.service';
@@ -31,8 +33,8 @@ export class PostsController {
 
   @Public()
   @Get()
-  findAll(@Query('tag') tagName?: string): Promise<PostResponseDto[]> {
-    return this.postsService.findAll(tagName);
+  findAll(@Query() query: FindPostsQueryDto): Promise<PaginatedPostResponseDto> {
+    return this.postsService.findAll(query);
   }
 
   @Public()

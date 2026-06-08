@@ -9,6 +9,11 @@ import { TagsService } from '../tags/tags.service';
 import { UsersService } from '../users/users.service';
 import { CreatePostDto } from './dto/create-post.dto';
 import { DeletePostResponseDto } from './dto/delete-post-response.dto';
+import {
+  FindPostsQueryDto,
+  PostSearchBy,
+} from './dto/find-posts-query.dto';
+import { PaginatedPostResponseDto } from './dto/paginated-post-response.dto';
 import { PostResponseDto } from './dto/post-response.dto';
 import { UpdatePostDto } from './dto/update-post.dto';
 import { PostTag } from './entities/post-tag.entity';
@@ -49,8 +54,11 @@ export class PostsService {
     return PostResponseDto.fromEntity(postWithTags, author);
   }
 
-  async findAll(tagName?: string): Promise<PostResponseDto[]> {
-    // 응답에 전체 태그 목록을 싣기 위한 용도
+  async findAll(query: FindPostsQueryDto): Promise<PaginatedPostResponseDto> {
+    const page = query.page ?? 1;
+    const limit = query.limit ?? 10;
+    const searchBy = query.searchBy ?? PostSearchBy.ALL;
+    // 응답에는 전체 태그 목록이 필요하므로 조회용 join은 left join으로 유지한다.
     const queryBuilder = this.postsRepository
       .createQueryBuilder('post')
       .leftJoinAndSelect('post.author', 'author')
@@ -58,19 +66,51 @@ export class PostsService {
       .leftJoinAndSelect('postTag.tag', 'tag')
       .orderBy('post.createdAt', 'DESC');
 
-    if (tagName) {
-      // 태그가 있는 게시글만 고르기 위한 용도 
+    if (query.tag) {
+      // 특정 태그가 달린 게시글만 고르기 위한 필터용 join이다.
       queryBuilder
         .innerJoin('post.postTags', 'filterPostTag')
         .innerJoin('filterPostTag.tag', 'filterTag')
         .andWhere('filterTag.name = :tagName', {
-          tagName: this.tagsService.normalizeName(tagName),
+          tagName: this.tagsService.normalizeName(query.tag),
         });
     }
 
-    const posts = await queryBuilder.getMany();
+    if (query.search?.trim()) {
+      // pg_trgm GIN index가 title/content ILIKE '%keyword%' 검색을 보조한다.
+      const searchPattern = `%${query.search.trim()}%`;
 
-    return posts.map((post) => PostResponseDto.fromEntity(post));
+      if (searchBy === PostSearchBy.TITLE) {
+        queryBuilder.andWhere('post.title ILIKE :searchPattern', {
+          searchPattern,
+        });
+      }
+
+      if (searchBy === PostSearchBy.CONTENT) {
+        queryBuilder.andWhere('post.content ILIKE :searchPattern', {
+          searchPattern,
+        });
+      }
+
+      if (searchBy === PostSearchBy.ALL) {
+        queryBuilder.andWhere(
+          '(post.title ILIKE :searchPattern OR post.content ILIKE :searchPattern)',
+          { searchPattern },
+        );
+      }
+    }
+
+    const [posts, totalItems] = await queryBuilder
+      .skip((page - 1) * limit)
+      .take(limit)
+      .getManyAndCount();
+
+    return PaginatedPostResponseDto.of(
+      posts.map((post) => PostResponseDto.fromEntity(post)),
+      page,
+      limit,
+      totalItems,
+    );
   }
 
   async findOne(id: number): Promise<PostResponseDto> {
