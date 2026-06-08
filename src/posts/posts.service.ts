@@ -50,6 +50,7 @@ export class PostsService {
   }
 
   async findAll(tagName?: string): Promise<PostResponseDto[]> {
+    // 응답에 전체 태그 목록을 싣기 위한 용도
     const queryBuilder = this.postsRepository
       .createQueryBuilder('post')
       .leftJoinAndSelect('post.author', 'author')
@@ -58,6 +59,7 @@ export class PostsService {
       .orderBy('post.createdAt', 'DESC');
 
     if (tagName) {
+      // 태그가 있는 게시글만 고르기 위한 용도 
       queryBuilder
         .innerJoin('post.postTags', 'filterPostTag')
         .innerJoin('filterPostTag.tag', 'filterTag')

@@ -33,7 +33,7 @@ export class TagsService {
       },
     });
     const existingNames = new Set(existingTags.map((tag) => tag.name));
-    const newTags = normalizedNames
+    const newTags = normalizedNames // 정규화 한 것에서 이미 존재하지 않은 것만 새로 생성
       .filter((name) => !existingNames.has(name))
       .map((name) => this.tagsRepository.create({ name }));
     const savedNewTags =
