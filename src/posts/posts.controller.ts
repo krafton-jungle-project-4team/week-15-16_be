@@ -7,6 +7,7 @@ import {
   ParseIntPipe,
   Patch,
   Post,
+  Query,
 } from '@nestjs/common';
 import { CurrentUser } from '../auth/decorators/current-user.decorator';
 import { Public } from '../auth/decorators/public.decorator';
@@ -30,8 +31,8 @@ export class PostsController {
 
   @Public()
   @Get()
-  findAll(): Promise<PostResponseDto[]> {
-    return this.postsService.findAll();
+  findAll(@Query('tag') tagName?: string): Promise<PostResponseDto[]> {
+    return this.postsService.findAll(tagName);
   }
 
   @Public()
