@@ -41,12 +41,7 @@ export class AuthService {
       passwordHash,
     });
 
-    return {
-      id: user.id,
-      email: user.email,
-      nickname: user.nickname,
-      createdAt: user.createdAt,
-    };
+    return SignUpResponseDto.fromEntity(user);
   }
 
   async login(loginDto: LoginDto): Promise<LoginResponseDto> {
@@ -71,13 +66,6 @@ export class AuthService {
       nickname: user.nickname,
     });
 
-    return {
-      accessToken,
-      user: {
-        id: user.id,
-        email: user.email,
-        nickname: user.nickname,
-      },
-    };
+    return LoginResponseDto.fromEntity(user, accessToken);
   }
 }

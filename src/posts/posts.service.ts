@@ -31,7 +31,7 @@ export class PostsService {
     });
     const savedPost = await this.postsRepository.save(post);
 
-    return this.toPostResponse(savedPost, author);
+    return PostResponseDto.fromEntity(savedPost, author);
   }
 
   async findAll(): Promise<PostResponseDto[]> {
@@ -44,7 +44,7 @@ export class PostsService {
       },
     });
 
-    return posts.map((post) => this.toPostResponse(post));
+    return posts.map((post) => PostResponseDto.fromEntity(post));
   }
 
   async findOne(id: number): Promise<PostResponseDto> {
@@ -59,20 +59,6 @@ export class PostsService {
       throw new NotFoundException('게시글을 찾을 수 없습니다.');
     }
 
-    return this.toPostResponse(post);
-  }
-
-  private toPostResponse(post: Post, author = post.author): PostResponseDto {
-    return {
-      id: post.id,
-      title: post.title,
-      content: post.content,
-      author: {
-        id: author.id,
-        nickname: author.nickname,
-      },
-      createdAt: post.createdAt,
-      updatedAt: post.updatedAt,
-    };
+    return PostResponseDto.fromEntity(post);
   }
 }

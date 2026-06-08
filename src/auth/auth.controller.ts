@@ -25,6 +25,6 @@ export class AuthController {
 
   @Get('me')
   getMe(@CurrentUser() currentUser: AuthenticatedUser): MeResponseDto {
-    return currentUser;
+    return MeResponseDto.fromCurrentUser(currentUser);
   }
 }
