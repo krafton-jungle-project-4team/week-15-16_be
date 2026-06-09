@@ -539,3 +539,38 @@
   background: var(--bg);
   text-align: left;
 }
+
+.profilePanel {
+  display: grid;
+  gap: 20px;
+  padding: 24px;
+  border: 1px solid var(--border);
+  border-radius: 6px;
+  background: var(--bg);
+  text-align: left;
+}
+
+.profilePanel dl {
+  display: grid;
+  gap: 14px;
+  margin: 0;
+}
+
+.profilePanel dl div {
+  display: flex;
+  justify-content: space-between;
+  gap: 18px;
+  padding-bottom: 14px;
+  border-bottom: 1px solid var(--border);
+}
+
+.profilePanel dt {
+  color: var(--text);
+  font-weight: 700;
+}
+
+.profilePanel dd {
+  margin: 0;
+  color: var(--text-h);
+  font-weight: 700;
+}
