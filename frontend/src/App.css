@@ -273,3 +273,53 @@
 .button-danger:hover {
   border-color: #ffb4aa;
 }
+
+.pageHeader {
+  display: flex;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: 24px;
+  text-align: left;
+}
+
+.pageHeader h1 {
+  margin: 6px 0 0;
+  color: var(--text-h);
+  font-size: 34px;
+  line-height: 1.18;
+  letter-spacing: 0;
+}
+
+.eyebrow {
+  color: #0f766e;
+  font-family: var(--mono);
+  font-size: 12px;
+  font-weight: 700;
+  line-height: 1.4;
+  text-transform: uppercase;
+}
+
+.pageDescription {
+  max-width: 720px;
+  margin-top: 10px;
+  color: var(--text);
+  line-height: 1.65;
+}
+
+.pageActions {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  flex-shrink: 0;
+}
+
+@media (max-width: 720px) {
+  .pageHeader {
+    align-items: flex-start;
+    flex-direction: column;
+  }
+
+  .pageHeader h1 {
+    font-size: 28px;
+  }
+}
