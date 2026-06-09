@@ -527,3 +527,13 @@
   display: grid;
   gap: 12px;
 }
+
+.commentForm {
+  display: grid;
+  gap: 14px;
+  padding: 18px;
+  border: 1px solid var(--border);
+  border-radius: 6px;
+  background: var(--bg);
+  text-align: left;
+}
