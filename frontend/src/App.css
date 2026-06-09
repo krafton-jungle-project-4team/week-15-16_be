@@ -182,3 +182,19 @@
     border-right-color: var(--border);
   }
 }
+
+.tagBadge {
+  display: inline-flex;
+  align-items: center;
+  min-height: 28px;
+  padding: 0 10px;
+  border: 1px solid #b9e5dc;
+  border-radius: 6px;
+  color: #0f766e;
+  background: #ddf7f2;
+  font-family: var(--mono);
+  font-size: 12px;
+  font-weight: 700;
+  line-height: 1;
+  white-space: nowrap;
+}
