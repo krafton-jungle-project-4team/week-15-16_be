@@ -398,3 +398,46 @@
   display: grid;
   gap: 14px;
 }
+
+.postSearchBar {
+  display: grid;
+  grid-template-columns: minmax(220px, 1fr) 150px minmax(150px, 220px) auto;
+  align-items: end;
+  gap: 12px;
+  padding: 16px;
+  border: 1px solid var(--border);
+  border-radius: 6px;
+  background: var(--bg);
+  text-align: left;
+}
+
+.fieldGroup {
+  display: grid;
+  gap: 8px;
+  color: var(--text-h);
+  font-size: 14px;
+  font-weight: 700;
+}
+
+.fieldGroup input,
+.fieldGroup select {
+  width: 100%;
+  min-height: 40px;
+  padding: 0 12px;
+  border: 1px solid var(--border);
+  border-radius: 6px;
+  color: var(--text-h);
+  background: var(--bg);
+}
+
+.fieldGroup input:focus,
+.fieldGroup select:focus {
+  outline: 2px solid var(--accent-bg);
+  border-color: var(--accent-border);
+}
+
+@media (max-width: 820px) {
+  .postSearchBar {
+    grid-template-columns: 1fr;
+  }
+}
