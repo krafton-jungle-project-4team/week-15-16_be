@@ -343,3 +343,53 @@
 .emptyState p {
   line-height: 1.6;
 }
+
+.postCard {
+  display: grid;
+  gap: 16px;
+  padding: 22px;
+  border: 1px solid var(--border);
+  border-radius: 6px;
+  background: var(--bg);
+  text-align: left;
+  transition:
+    border-color 0.2s,
+    box-shadow 0.2s;
+}
+
+.postCard:hover {
+  border-color: var(--accent-border);
+  box-shadow: var(--shadow);
+}
+
+.postCardBody {
+  display: grid;
+  gap: 8px;
+}
+
+.postTitleLink {
+  color: var(--text-h);
+  text-decoration: none;
+}
+
+.postTitleLink h2 {
+  margin: 0;
+  font-size: 21px;
+  line-height: 1.35;
+  letter-spacing: 0;
+}
+
+.postTitleLink:hover {
+  color: var(--accent);
+}
+
+.postPreview {
+  color: var(--text);
+  line-height: 1.65;
+}
+
+.tagList {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
