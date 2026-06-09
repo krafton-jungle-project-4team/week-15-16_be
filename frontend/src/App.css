@@ -218,3 +218,58 @@
   background: var(--border);
   vertical-align: middle;
 }
+
+.button {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 40px;
+  padding: 0 14px;
+  border: 1px solid transparent;
+  border-radius: 6px;
+  font-size: 14px;
+  font-weight: 700;
+  text-decoration: none;
+  transition:
+    background-color 0.2s,
+    border-color 0.2s,
+    color 0.2s;
+}
+
+.button-primary {
+  color: #ffffff;
+  background: #2563eb;
+}
+
+.button-primary:hover {
+  background: #1d4ed8;
+}
+
+.button-secondary {
+  color: var(--text-h);
+  border-color: var(--border);
+  background: var(--bg);
+}
+
+.button-secondary:hover {
+  border-color: var(--accent-border);
+}
+
+.button-ghost {
+  color: var(--text);
+  background: transparent;
+}
+
+.button-ghost:hover {
+  color: var(--text-h);
+  background: var(--social-bg);
+}
+
+.button-danger {
+  color: #b42318;
+  background: #fff0ee;
+}
+
+.button-danger:hover {
+  border-color: #ffb4aa;
+}
