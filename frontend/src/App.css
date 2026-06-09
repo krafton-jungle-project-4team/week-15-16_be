@@ -198,3 +198,23 @@
   line-height: 1;
   white-space: nowrap;
 }
+
+.postMeta {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 8px;
+  color: var(--text);
+  font-size: 13px;
+}
+
+.postMeta span:not(:last-child)::after {
+  content: '';
+  display: inline-block;
+  width: 4px;
+  height: 4px;
+  margin-left: 8px;
+  border-radius: 999px;
+  background: var(--border);
+  vertical-align: middle;
+}
