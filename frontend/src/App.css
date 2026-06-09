@@ -522,3 +522,8 @@
   align-items: center;
   gap: 6px;
 }
+
+.commentList {
+  display: grid;
+  gap: 12px;
+}
