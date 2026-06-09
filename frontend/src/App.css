@@ -393,3 +393,8 @@
   flex-wrap: wrap;
   gap: 8px;
 }
+
+.postList {
+  display: grid;
+  gap: 14px;
+}
