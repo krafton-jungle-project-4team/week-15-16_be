@@ -459,3 +459,68 @@
   color: var(--text);
   font-weight: 700;
 }
+
+.questionDetail {
+  display: grid;
+  gap: 18px;
+  padding: 24px;
+  border: 1px solid var(--border);
+  border-radius: 6px;
+  background: var(--bg);
+  text-align: left;
+}
+
+.questionHeader {
+  display: grid;
+  gap: 10px;
+}
+
+.questionHeader h1 {
+  color: var(--text-h);
+  font-size: 32px;
+  line-height: 1.25;
+  letter-spacing: 0;
+}
+
+.questionBody {
+  display: grid;
+  gap: 12px;
+  padding: 20px 0;
+  border-top: 1px solid var(--border);
+  border-bottom: 1px solid var(--border);
+  color: var(--text-h);
+  line-height: 1.75;
+}
+
+.detailActions {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  flex-wrap: wrap;
+}
+
+.answersSection {
+  display: grid;
+  gap: 18px;
+  padding: 24px;
+  border: 1px solid var(--border);
+  border-radius: 6px;
+  background: var(--bg);
+}
+
+.sectionTitleRow {
+  display: grid;
+  gap: 6px;
+  text-align: left;
+}
+
+.sectionTitleRow h2 {
+  color: var(--text-h);
+  font-size: 22px;
+  line-height: 1.3;
+  letter-spacing: 0;
+}
+
+.sectionTitleRow p {
+  color: var(--text);
+}
