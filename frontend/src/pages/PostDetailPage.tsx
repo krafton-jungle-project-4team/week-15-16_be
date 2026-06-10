@@ -1,7 +1,7 @@
 import { useEffect, useState, type SubmitEventHandler } from 'react'
-import { Link, useParams } from 'react-router-dom'
+import { Link, useNavigate, useParams } from 'react-router-dom'
 import { createComment, getComments } from '../api/commentsApi'
-import { getPost } from '../api/postsApi'
+import { deletePost, getPost } from '../api/postsApi'
 import { Button } from '../components/common/Button'
 import { EmptyState } from '../components/common/EmptyState'
 import { ErrorMessage } from '../components/common/ErrorMessage'
@@ -15,6 +15,7 @@ import type { Post } from '../types/post'
 import { getErrorMessage } from '../utils/errorMessage'
 
 export function PostDetailPage() {
+  const navigate = useNavigate()
   const { postId } = useParams()
   const { accessToken, isAuthenticated } = useAuth()
   const parsedPostId = Number(postId)
@@ -22,9 +23,11 @@ export function PostDetailPage() {
   const [post, setPost] = useState<Post | null>(null)
   const [comments, setComments] = useState<Comment[]>([])
   const [isLoading, setIsLoading] = useState(true)
+  const [isDeletingPost, setIsDeletingPost] = useState(false)
   const [isSubmittingComment, setIsSubmittingComment] = useState(false)
   const [errorMessage, setErrorMessage] = useState('')
   const [commentErrorMessage, setCommentErrorMessage] = useState('')
+  const [deleteErrorMessage, setDeleteErrorMessage] = useState('')
 
   useEffect(() => {
     if (!isValidPostId) {
@@ -119,6 +122,40 @@ export function PostDetailPage() {
     }
   }
 
+  const handleDeletePost = async () => {
+    if (!post) {
+      return
+    }
+
+    if (!isAuthenticated || !accessToken) {
+      setDeleteErrorMessage('질문을 삭제하려면 먼저 로그인해주세요.')
+      return
+    }
+
+    const shouldDelete = window.confirm('이 질문을 삭제하시겠습니까?')
+
+    if (!shouldDelete) {
+      return
+    }
+
+    try {
+      setIsDeletingPost(true)
+      setDeleteErrorMessage('')
+
+      await deletePost(post.id, accessToken)
+      navigate('/posts')
+    } catch (error) {
+      setDeleteErrorMessage(
+        getErrorMessage(
+          error,
+          '질문을 삭제하지 못했습니다. 잠시 후 다시 시도해주세요.',
+        ),
+      )
+    } finally {
+      setIsDeletingPost(false)
+    }
+  }
+
   if (!isValidPostId) {
     return (
       <section className="pageSection">
@@ -196,8 +233,15 @@ export function PostDetailPage() {
           >
             수정
           </Link>
-          <Button variant="danger">삭제</Button>
+          <Button
+            disabled={isDeletingPost}
+            onClick={handleDeletePost}
+            variant="danger"
+          >
+            {isDeletingPost ? '삭제 중...' : '삭제'}
+          </Button>
         </div>
+        <ErrorMessage message={deleteErrorMessage} />
       </article>
 
       <section className="answersSection" aria-labelledby="answers-title">
