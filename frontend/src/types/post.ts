@@ -9,6 +9,7 @@ export type Post = {
   content: string
   author: PostAuthor
   tags: string[]
+  commentCount: number
   createdAt: string
   updatedAt: string
 }

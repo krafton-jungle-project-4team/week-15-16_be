@@ -11,6 +11,7 @@ type PostCardProps = {
 export function PostCard({ post, commentCount }: PostCardProps) {
   const preview =
     post.content.length > 140 ? `${post.content.slice(0, 140)}...` : post.content
+  const visibleCommentCount = commentCount ?? post.commentCount
 
   return (
     <Link
@@ -33,7 +34,7 @@ export function PostCard({ post, commentCount }: PostCardProps) {
         <PostMeta
           author={post.author.nickname}
           createdAt={post.createdAt}
-          commentCount={commentCount}
+          commentCount={visibleCommentCount}
         />
       </article>
     </Link>

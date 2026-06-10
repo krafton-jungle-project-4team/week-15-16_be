@@ -19,6 +19,7 @@ export class PostResponseDto {
   content!: string;
   author!: PostAuthorResponseDto;
   tags!: string[];
+  commentCount!: number;
   createdAt!: Date;
   updatedAt!: Date;
 
@@ -29,6 +30,7 @@ export class PostResponseDto {
       content: post.content,
       author: PostAuthorResponseDto.fromEntity(author),
       tags: post.postTags?.map((postTag) => postTag.tag.name) ?? [],
+      commentCount: post.commentCount ?? post.comments?.length ?? 0,
       createdAt: post.createdAt,
       updatedAt: post.updatedAt,
     };

@@ -36,6 +36,8 @@ export class Post {
   @OneToMany(() => Comment, (comment) => comment.post)
   comments!: Comment[];
 
+  commentCount?: number;
+
   @OneToMany(() => PostTag, (postTag) => postTag.post)
   postTags!: PostTag[];
 }

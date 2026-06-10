@@ -201,7 +201,10 @@ export function PostsPage() {
     )
   }
 
-  const postListItems = posts.map((post) => ({ post }))
+  const postListItems = posts.map((post) => ({
+    post,
+    commentCount: post.commentCount,
+  }))
   const pageItems = createPageItems(meta.page, meta.totalPages)
 
   return (

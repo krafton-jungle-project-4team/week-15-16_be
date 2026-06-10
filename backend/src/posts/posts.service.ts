@@ -5,14 +5,12 @@ import {
 } from '@nestjs/common';
 import { InjectRepository } from '@nestjs/typeorm';
 import { Repository } from 'typeorm';
+import { Comment } from '../comments/entities/comment.entity';
 import { TagsService } from '../tags/tags.service';
 import { UsersService } from '../users/users.service';
 import { CreatePostDto } from './dto/create-post.dto';
 import { DeletePostResponseDto } from './dto/delete-post-response.dto';
-import {
-  FindPostsQueryDto,
-  PostSearchBy,
-} from './dto/find-posts-query.dto';
+import { FindPostsQueryDto, PostSearchBy } from './dto/find-posts-query.dto';
 import { PaginatedPostResponseDto } from './dto/paginated-post-response.dto';
 import { PostResponseDto } from './dto/post-response.dto';
 import { UpdatePostDto } from './dto/update-post.dto';
@@ -26,6 +24,8 @@ export class PostsService {
     private readonly postsRepository: Repository<Post>,
     @InjectRepository(PostTag)
     private readonly postTagsRepository: Repository<PostTag>,
+    @InjectRepository(Comment)
+    private readonly commentsRepository: Repository<Comment>,
     private readonly usersService: UsersService,
     private readonly tagsService: TagsService,
   ) {}
@@ -104,6 +104,7 @@ export class PostsService {
       .skip((page - 1) * limit)
       .take(limit)
       .getManyAndCount();
+    await this.assignCommentCounts(posts);
 
     return PaginatedPostResponseDto.of(
       posts.map((post) => PostResponseDto.fromEntity(post)),
@@ -145,10 +146,7 @@ export class PostsService {
     return PostResponseDto.fromEntity(postWithTags);
   }
 
-  async remove(
-    id: number,
-    authorId: number,
-  ): Promise<DeletePostResponseDto> {
+  async remove(id: number, authorId: number): Promise<DeletePostResponseDto> {
     const post = await this.findPostEntityById(id);
 
     this.assertAuthor(post, authorId);
@@ -159,19 +157,19 @@ export class PostsService {
   }
 
   async findPostEntityById(id: number): Promise<Post> {
-    const post = await this.postsRepository.findOne({
-      where: { id },
-      relations: {
-        author: true,
-        postTags: {
-          tag: true,
-        },
-      },
-    });
+    const post = await this.postsRepository
+      .createQueryBuilder('post')
+      .leftJoinAndSelect('post.author', 'author')
+      .leftJoinAndSelect('post.postTags', 'postTag')
+      .leftJoinAndSelect('postTag.tag', 'tag')
+      .where('post.id = :id', { id })
+      .getOne();
 
     if (!post) {
       throw new NotFoundException('게시글을 찾을 수 없습니다.');
     }
+
+    post.commentCount = await this.countCommentsByPostId(id);
 
     return post;
   }
@@ -203,5 +201,42 @@ export class PostsService {
     if (post.author.id !== authorId) {
       throw new ForbiddenException('게시글 작성자만 요청할 수 있습니다.');
     }
+  }
+
+  private async assignCommentCounts(posts: Post[]): Promise<void> {
+    const postIds = posts.map((post) => post.id);
+
+    if (postIds.length === 0) {
+      return;
+    }
+
+    const countMap = await this.getCommentCountMap(postIds);
+
+    posts.forEach((post) => {
+      post.commentCount = countMap.get(post.id) ?? 0;
+    });
+  }
+
+  private async getCommentCountMap(
+    postIds: number[],
+  ): Promise<Map<number, number>> {
+    const rows = await this.commentsRepository
+      .createQueryBuilder('comment')
+      .select('comment.post_id', 'postId')
+      .addSelect('COUNT(comment.id)', 'commentCount')
+      .where('comment.post_id IN (:...postIds)', { postIds })
+      .groupBy('comment.post_id')
+      .getRawMany<{ postId: string; commentCount: string }>();
+
+    return new Map(
+      rows.map((row) => [Number(row.postId), Number(row.commentCount)]),
+    );
+  }
+
+  private async countCommentsByPostId(postId: number): Promise<number> {
+    return this.commentsRepository
+      .createQueryBuilder('comment')
+      .where('comment.post_id = :postId', { postId })
+      .getCount();
   }
 }
