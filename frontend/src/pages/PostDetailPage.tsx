@@ -1,73 +1,150 @@
-import { Link } from 'react-router-dom'
+import { useEffect, useState } from 'react'
+import { Link, useParams } from 'react-router-dom'
+import { getComments } from '../api/commentsApi'
+import { getPost } from '../api/postsApi'
 import { Button } from '../components/common/Button'
+import { EmptyState } from '../components/common/EmptyState'
+import { ErrorMessage } from '../components/common/ErrorMessage'
 import { CommentForm } from '../components/comments/CommentForm'
 import { CommentList } from '../components/comments/CommentList'
 import { PostMeta } from '../components/posts/PostMeta'
 import { TagBadge } from '../components/posts/TagBadge'
 import type { Comment } from '../types/comment'
 import type { Post } from '../types/post'
-
-const samplePost: Post = {
-  id: 1,
-  title: 'NestJS JWT Guard 적용 후 공개 API까지 401이 발생합니다',
-  content:
-    'AuthGuard를 APP_GUARD로 등록하고 @Public 데코레이터를 만들었습니다.\n\n로그인과 회원가입은 정상인데, 게시글 목록처럼 공개로 열어둔 API에서도 401이 발생합니다.\n\n확인한 내용은 다음과 같습니다.\n- 컨트롤러에는 @Public()을 붙였습니다.\n- JwtStrategy는 Bearer 토큰을 읽습니다.\n- Reflector로 metadata를 읽는 구조입니다.',
-  author: { id: 1, nickname: 'serverlessKim' },
-  tags: ['nestjs', 'jwt', 'authguard'],
-  createdAt: '2026.06.09',
-  updatedAt: '2026.06.09',
-}
-
-const sampleComments: Comment[] = [
-  {
-    id: 1,
-    content:
-      'Reflector의 getAllAndOverride에 context.getHandler(), context.getClass() 순서로 들어갔는지 먼저 확인해보세요. 메서드 metadata를 못 읽으면 공개 API도 guard를 타게 됩니다.',
-    author: { id: 2, nickname: 'nestjsGuide' },
-    postId: 1,
-    createdAt: '2026.06.09',
-    updatedAt: '2026.06.09',
-  },
-  {
-    id: 2,
-    content:
-      '데코레이터에서 쓰는 key와 guard에서 읽는 key가 같은지도 자주 놓치는 지점입니다. 상수로 빼서 공유하면 실수를 줄일 수 있습니다.',
-    author: { id: 3, nickname: 'authDebugger' },
-    postId: 1,
-    createdAt: '2026.06.09',
-    updatedAt: '2026.06.09',
-  },
-]
+import { getErrorMessage } from '../utils/errorMessage'
 
 export function PostDetailPage() {
+  const { postId } = useParams()
+  const parsedPostId = Number(postId)
+  const isValidPostId = Number.isInteger(parsedPostId) && parsedPostId > 0
+  const [post, setPost] = useState<Post | null>(null)
+  const [comments, setComments] = useState<Comment[]>([])
+  const [isLoading, setIsLoading] = useState(true)
+  const [errorMessage, setErrorMessage] = useState('')
+
+  useEffect(() => {
+    if (!isValidPostId) {
+      return
+    }
+
+    let isCurrent = true
+
+    async function fetchPostDetail() {
+      try {
+        setIsLoading(true)
+        setErrorMessage('')
+
+        const [postResponse, commentsResponse] = await Promise.all([
+          getPost(parsedPostId),
+          getComments(parsedPostId),
+        ])
+
+        if (!isCurrent) {
+          return
+        }
+
+        setPost(postResponse)
+        setComments(commentsResponse)
+      } catch (error) {
+        if (!isCurrent) {
+          return
+        }
+
+        setPost(null)
+        setComments([])
+        setErrorMessage(
+          getErrorMessage(
+            error,
+            '질문 상세 정보를 불러오지 못했습니다. 잠시 후 다시 시도해주세요.',
+          ),
+        )
+      } finally {
+        if (isCurrent) {
+          setIsLoading(false)
+        }
+      }
+    }
+
+    fetchPostDetail()
+
+    return () => {
+      isCurrent = false
+    }
+  }, [isValidPostId, parsedPostId])
+
+  if (!isValidPostId) {
+    return (
+      <section className="pageSection">
+        <ErrorMessage message="올바르지 않은 게시글 주소입니다." />
+        <EmptyState
+          title="질문을 표시할 수 없습니다"
+          description="주소를 확인하거나 질문 목록에서 다시 선택해주세요."
+        />
+        <div className="detailActions">
+          <Link to="/posts" className="button button-secondary">
+            목록으로
+          </Link>
+        </div>
+      </section>
+    )
+  }
+
+  if (isLoading) {
+    return (
+      <section className="pageSection">
+        <EmptyState
+          title="질문을 불러오는 중입니다"
+          description="서버에서 질문 본문과 답변을 확인하고 있습니다."
+        />
+      </section>
+    )
+  }
+
+  if (errorMessage || !post) {
+    return (
+      <section className="pageSection">
+        <ErrorMessage message={errorMessage} />
+        <EmptyState
+          title="질문을 표시할 수 없습니다"
+          description="주소를 확인하거나 질문 목록에서 다시 선택해주세요."
+        />
+        <div className="detailActions">
+          <Link to="/posts" className="button button-secondary">
+            목록으로
+          </Link>
+        </div>
+      </section>
+    )
+  }
+
   return (
     <section className="pageSection">
       <article className="questionDetail">
         <div className="questionHeader">
           <p className="eyebrow">Question Detail</p>
-          <h1>{samplePost.title}</h1>
+          <h1>{post.title}</h1>
           <PostMeta
-            author={samplePost.author.nickname}
-            createdAt={samplePost.createdAt}
-            commentCount={2}
+            author={post.author.nickname}
+            createdAt={post.createdAt}
+            commentCount={comments.length}
           />
         </div>
 
         <div className="tagList" aria-label="기술 태그">
-          {samplePost.tags.map((tag) => (
+          {post.tags.map((tag) => (
             <TagBadge key={tag} name={tag} />
           ))}
         </div>
 
         <div className="questionBody">
-          {samplePost.content.split('\n').map((line, index) =>
+          {post.content.split('\n').map((line, index) =>
             line ? <p key={index}>{line}</p> : <br key={index} />,
           )}
         </div>
 
         <div className="detailActions">
           <Link
-            to={`/posts/${samplePost.id}/edit`}
+            to={`/posts/${post.id}/edit`}
             className="button button-secondary"
           >
             수정
@@ -78,12 +155,12 @@ export function PostDetailPage() {
 
       <section className="answersSection" aria-labelledby="answers-title">
         <div className="sectionTitleRow">
-          <h2 id="answers-title">답변 {sampleComments.length}개</h2>
+          <h2 id="answers-title">답변 {comments.length}개</h2>
           <p>해결 과정과 참고한 근거를 함께 남겨주세요.</p>
         </div>
 
         <CommentForm />
-        <CommentList comments={sampleComments} />
+        <CommentList comments={comments} />
       </section>
     </section>
   )
