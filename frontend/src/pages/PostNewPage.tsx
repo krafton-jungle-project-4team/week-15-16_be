@@ -6,13 +6,7 @@ import { PageHeader } from '../components/common/PageHeader'
 import { PostForm } from '../components/posts/PostForm'
 import { useAuth } from '../contexts/useAuth'
 import { getErrorMessage } from '../utils/errorMessage'
-
-function parseTagNames(tagText: string) {
-  return tagText
-    .split(',')
-    .map((tagName) => tagName.trim())
-    .filter(Boolean)
-}
+import { parseTagNames } from '../utils/postForm'
 
 export function PostNewPage() {
   const navigate = useNavigate()
