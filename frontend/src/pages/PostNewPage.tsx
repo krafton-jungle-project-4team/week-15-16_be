@@ -92,6 +92,7 @@ export function PostNewPage() {
       <PostForm
         isSubmitting={isSubmitting}
         mode="create"
+        onCancel={() => navigate('/posts')}
         onSubmit={handleSubmit}
       />
     </section>

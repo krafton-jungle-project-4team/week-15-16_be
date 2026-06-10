@@ -9,6 +9,7 @@ type PostFormProps = {
   defaultContent?: string
   defaultTagText?: string
   isSubmitting?: boolean
+  onCancel?: () => void
   onSubmit?: SubmitEventHandler<HTMLFormElement>
 }
 
@@ -18,6 +19,7 @@ export function PostForm({
   defaultContent = '',
   defaultTagText = '',
   isSubmitting = false,
+  onCancel,
   onSubmit,
 }: PostFormProps) {
   const submitLabel = mode === 'create' ? '질문 등록' : '수정 완료'
@@ -58,7 +60,14 @@ export function PostForm({
         <Button disabled={isSubmitting} variant="primary" type="submit">
           {isSubmitting ? submittingLabel : submitLabel}
         </Button>
-        <Button variant="ghost">취소</Button>
+        <Button
+          disabled={isSubmitting}
+          onClick={onCancel}
+          type="button"
+          variant="ghost"
+        >
+          취소
+        </Button>
       </div>
     </form>
   )

@@ -218,6 +218,7 @@ export function PostEditPage() {
         defaultContent={post.content}
         defaultTagText={post.tags.join(', ')}
         isSubmitting={isSubmitting}
+        onCancel={() => navigate(`/posts/${post.id}`)}
         onSubmit={handleSubmit}
       />
     </section>
