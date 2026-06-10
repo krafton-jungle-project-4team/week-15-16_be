@@ -12,6 +12,7 @@ import { EmptyState } from '../components/common/EmptyState'
 import { ErrorMessage } from '../components/common/ErrorMessage'
 import { CommentForm } from '../components/comments/CommentForm'
 import { CommentList } from '../components/comments/CommentList'
+import { MarkdownContent } from '../components/posts/MarkdownContent'
 import { PostMeta } from '../components/posts/PostMeta'
 import { TagBadge } from '../components/posts/TagBadge'
 import { useAuth } from '../contexts/useAuth'
@@ -332,9 +333,7 @@ export function PostDetailPage() {
         </div>
 
         <div className="questionBody">
-          {post.content.split('\n').map((line, index) =>
-            line ? <p key={index}>{line}</p> : <br key={index} />,
-          )}
+          <MarkdownContent content={post.content} />
         </div>
 
         {canManagePost ? (

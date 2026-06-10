@@ -8,9 +8,25 @@ type PostCardProps = {
   commentCount?: number
 }
 
+function stripMarkdown(content: string) {
+  return content
+    .replace(/```[\s\S]*?```/g, '코드 블록')
+    .replace(/^#{1,3}\s+/gm, '')
+    .replace(/^[-*]\s+/gm, '')
+    .replace(/`([^`]+)`/g, '$1')
+    .replace(/\*\*([^*]+)\*\*/g, '$1')
+    .replace(/\*([^*]+)\*/g, '$1')
+    .replace(/~~([^~]+)~~/g, '$1')
+    .replace(/\s+/g, ' ')
+    .trim()
+}
+
 export function PostCard({ post, commentCount }: PostCardProps) {
+  const plainContent = stripMarkdown(post.content)
   const preview =
-    post.content.length > 140 ? `${post.content.slice(0, 140)}...` : post.content
+    plainContent.length > 140
+      ? `${plainContent.slice(0, 140)}...`
+      : plainContent
   const visibleCommentCount = commentCount ?? post.commentCount
 
   return (

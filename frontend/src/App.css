@@ -427,6 +427,109 @@
   box-shadow: 0 0 0 3px var(--accent-bg);
 }
 
+.markdownEditor {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(300px, 0.86fr);
+  gap: 14px;
+  align-items: stretch;
+}
+
+.markdownEditorInput {
+  display: grid;
+  gap: 8px;
+  min-width: 0;
+}
+
+.markdownEditorInput textarea {
+  min-height: 320px;
+}
+
+.markdownToolbar {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 6px;
+  padding: 8px;
+  border: 1px solid var(--border);
+  border-radius: 6px;
+  background: #f8fafc;
+}
+
+.markdownToolButton {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 34px;
+  height: 34px;
+  padding: 0 10px;
+  border: 1px solid var(--border);
+  border-radius: 6px;
+  color: var(--text-h);
+  background: #ffffff;
+  font-family: var(--mono);
+  font-size: 13px;
+  font-weight: 800;
+  line-height: 1;
+  transition:
+    border-color 0.2s,
+    box-shadow 0.2s,
+    transform 0.2s;
+}
+
+.markdownToolButton:hover {
+  border-color: var(--accent-border);
+  box-shadow: rgba(37, 99, 235, 0.14) 0 8px 16px -12px;
+  transform: translateY(-1px);
+}
+
+.markdownToolButtonStrong {
+  font-family: var(--sans);
+  font-size: 15px;
+}
+
+.markdownToolButtonHeading {
+  min-width: 42px;
+}
+
+.markdownToolButtonItalic {
+  font-family: Georgia, serif;
+  font-size: 16px;
+  font-style: italic;
+}
+
+.markdownToolButtonCodeBlock {
+  min-width: 54px;
+}
+
+.markdownToolButtonList {
+  font-size: 20px;
+}
+
+.markdownPreview {
+  min-width: 0;
+  min-height: 320px;
+  padding: 14px;
+  overflow-x: auto;
+  border: 1px solid var(--border);
+  border-radius: 6px;
+  background: #ffffff;
+}
+
+.markdownPreviewHeader {
+  margin-bottom: 12px;
+  padding-bottom: 10px;
+  border-bottom: 1px solid var(--border);
+  color: var(--text);
+  font-size: 12px;
+  font-weight: 800;
+}
+
+.markdownPreviewEmpty {
+  color: var(--text);
+  font-weight: 400;
+  line-height: 1.6;
+}
+
 .fieldGroup small {
   color: var(--text);
   font-size: 12px;
@@ -574,13 +677,153 @@
 }
 
 .questionBody {
-  display: grid;
-  gap: 12px;
   padding: 22px 0;
   border-top: 1px solid var(--border);
   border-bottom: 1px solid var(--border);
   color: var(--text-h);
   line-height: 1.75;
+}
+
+.markdownContent {
+  display: grid;
+  gap: 14px;
+}
+
+.markdownContent p {
+  color: var(--text-h);
+  line-height: 1.75;
+}
+
+.markdownContent h1,
+.markdownContent h2,
+.markdownContent h3 {
+  color: var(--text-h);
+  letter-spacing: 0;
+}
+
+.markdownContent h1 {
+  font-size: 28px;
+  line-height: 1.28;
+}
+
+.markdownContent h2 {
+  font-size: 23px;
+  line-height: 1.32;
+}
+
+.markdownContent h3 {
+  font-size: 19px;
+  line-height: 1.4;
+}
+
+.markdownContent ul,
+.markdownContent ol {
+  display: grid;
+  gap: 8px;
+  margin: 0;
+  padding-left: 22px;
+}
+
+.markdownContent ul:has(input[type='checkbox']) {
+  padding-left: 0;
+  list-style: none;
+}
+
+.markdownContent li {
+  color: var(--text-h);
+  line-height: 1.7;
+  padding-left: 2px;
+}
+
+.markdownContent li input[type='checkbox'] {
+  margin-right: 8px;
+}
+
+.markdownContent li::marker {
+  color: var(--text-h);
+}
+
+.markdownContent strong {
+  color: var(--text-h);
+  font-weight: 800;
+}
+
+.markdownContent em {
+  color: var(--text-h);
+}
+
+.markdownContent del {
+  color: var(--text);
+}
+
+.markdownContent blockquote {
+  margin: 0;
+  padding: 10px 14px;
+  border-left: 3px solid var(--accent-border);
+  color: var(--text);
+  background: #f8fafc;
+}
+
+.markdownContent table {
+  display: block;
+  width: 100%;
+  overflow-x: auto;
+  border-collapse: collapse;
+}
+
+.markdownContent th,
+.markdownContent td {
+  padding: 9px 11px;
+  border: 1px solid var(--border);
+  color: var(--text-h);
+  text-align: left;
+}
+
+.markdownContent th {
+  background: #f8fafc;
+  font-weight: 800;
+}
+
+.markdownContent a {
+  color: var(--accent);
+  font-weight: 700;
+  text-decoration: none;
+}
+
+.markdownContent a:hover {
+  text-decoration: underline;
+}
+
+.markdownContent pre {
+  display: grid;
+  gap: 8px;
+  margin: 0;
+  padding: 14px;
+  overflow-x: auto;
+  border: 1px solid #d7e3f4;
+  border-radius: 6px;
+  background: #0f172a;
+}
+
+.markdownContent pre code {
+  display: block;
+  padding: 0;
+  color: #e5eefc;
+  background: transparent;
+  font-size: 14px;
+  line-height: 1.7;
+  white-space: pre;
+}
+
+.markdownContent :not(pre) > code {
+  display: inline-flex;
+  padding: 3px 7px;
+  border-radius: 4px;
+  color: var(--text-h);
+  background: var(--code-bg);
+  font-family: var(--mono);
+  font-size: 14px;
+  line-height: 1.35;
 }
 
 .detailActions {
@@ -695,6 +938,15 @@
 
   .questionHeader h1 {
     font-size: 25px;
+  }
+
+  .markdownEditor {
+    grid-template-columns: 1fr;
+  }
+
+  .markdownEditorInput textarea,
+  .markdownPreview {
+    min-height: 260px;
   }
 
   .postMeta,
