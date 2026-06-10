@@ -1,6 +1,6 @@
-import { useEffect, useState } from 'react'
+import { useEffect, useState, type SubmitEventHandler } from 'react'
 import { Link, useParams } from 'react-router-dom'
-import { getComments } from '../api/commentsApi'
+import { createComment, getComments } from '../api/commentsApi'
 import { getPost } from '../api/postsApi'
 import { Button } from '../components/common/Button'
 import { EmptyState } from '../components/common/EmptyState'
@@ -9,18 +9,22 @@ import { CommentForm } from '../components/comments/CommentForm'
 import { CommentList } from '../components/comments/CommentList'
 import { PostMeta } from '../components/posts/PostMeta'
 import { TagBadge } from '../components/posts/TagBadge'
+import { useAuth } from '../contexts/useAuth'
 import type { Comment } from '../types/comment'
 import type { Post } from '../types/post'
 import { getErrorMessage } from '../utils/errorMessage'
 
 export function PostDetailPage() {
   const { postId } = useParams()
+  const { accessToken, isAuthenticated } = useAuth()
   const parsedPostId = Number(postId)
   const isValidPostId = Number.isInteger(parsedPostId) && parsedPostId > 0
   const [post, setPost] = useState<Post | null>(null)
   const [comments, setComments] = useState<Comment[]>([])
   const [isLoading, setIsLoading] = useState(true)
+  const [isSubmittingComment, setIsSubmittingComment] = useState(false)
   const [errorMessage, setErrorMessage] = useState('')
+  const [commentErrorMessage, setCommentErrorMessage] = useState('')
 
   useEffect(() => {
     if (!isValidPostId) {
@@ -71,6 +75,49 @@ export function PostDetailPage() {
       isCurrent = false
     }
   }, [isValidPostId, parsedPostId])
+
+  const handleCommentSubmit: SubmitEventHandler<HTMLFormElement> = async (
+    event,
+  ) => {
+    event.preventDefault()
+
+    if (!isAuthenticated || !accessToken) {
+      setCommentErrorMessage('답변을 작성하려면 먼저 로그인해주세요.')
+      return
+    }
+
+    const form = event.currentTarget
+    const formData = new FormData(form)
+    const content = String(formData.get('content') ?? '').trim()
+
+    if (!content) {
+      setCommentErrorMessage('답변 내용을 입력해주세요.')
+      return
+    }
+
+    try {
+      setIsSubmittingComment(true)
+      setCommentErrorMessage('')
+
+      const createdComment = await createComment(
+        parsedPostId,
+        { content },
+        accessToken,
+      )
+
+      setComments((currentComments) => [...currentComments, createdComment])
+      form.reset()
+    } catch (error) {
+      setCommentErrorMessage(
+        getErrorMessage(
+          error,
+          '답변을 등록하지 못했습니다. 잠시 후 다시 시도해주세요.',
+        ),
+      )
+    } finally {
+      setIsSubmittingComment(false)
+    }
+  }
 
   if (!isValidPostId) {
     return (
@@ -159,7 +206,12 @@ export function PostDetailPage() {
           <p>해결 과정과 참고한 근거를 함께 남겨주세요.</p>
         </div>
 
-        <CommentForm />
+        <CommentForm
+          isSubmitting={isSubmittingComment}
+          onSubmit={handleCommentSubmit}
+          submitLabel={isSubmittingComment ? '등록 중...' : '답변 등록'}
+        />
+        <ErrorMessage message={commentErrorMessage} />
         <CommentList comments={comments} />
       </section>
     </section>

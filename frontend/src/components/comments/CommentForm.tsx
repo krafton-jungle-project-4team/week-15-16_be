@@ -3,12 +3,14 @@ import { Button } from '../common/Button'
 
 type CommentFormProps = {
   defaultContent?: string
+  isSubmitting?: boolean
   submitLabel?: string
   onSubmit?: SubmitEventHandler<HTMLFormElement>
 }
 
 export function CommentForm({
   defaultContent = '',
+  isSubmitting = false,
   submitLabel = '답변 등록',
   onSubmit,
 }: CommentFormProps) {
@@ -25,7 +27,7 @@ export function CommentForm({
       </label>
 
       <div className="formActions">
-        <Button variant="primary" type="submit">
+        <Button disabled={isSubmitting} variant="primary" type="submit">
           {submitLabel}
         </Button>
       </div>
