@@ -1,39 +1,116 @@
+import { useEffect, useState } from 'react'
 import { Link } from 'react-router-dom'
+import type { SubmitEventHandler } from 'react'
+import { getPosts } from '../api/postsApi'
+import { Button } from '../components/common/Button'
+import { EmptyState } from '../components/common/EmptyState'
+import { ErrorMessage } from '../components/common/ErrorMessage'
 import { PageHeader } from '../components/common/PageHeader'
 import { PostList } from '../components/posts/PostList'
 import { PostSearchBar } from '../components/posts/PostSearchBar'
-import type { Post } from '../types/post'
+import type { PageMeta, Post, PostSearchBy, PostsQuery } from '../types/post'
+import { getErrorMessage } from '../utils/errorMessage'
 
-const samplePosts: Array<{ post: Post; commentCount: number }> = [
-  {
-    post: {
-      id: 1,
-      title: 'NestJS JWT Guard 적용 후 공개 API까지 401이 발생합니다',
-      content:
-        'AuthGuard를 전역으로 등록한 뒤 @Public 데코레이터를 붙였는데 게시글 목록 조회에서도 401이 반환됩니다. Reflector 설정 위치와 metadata key가 의심됩니다.',
-      author: { id: 1, nickname: 'serverlessKim' },
-      tags: ['nestjs', 'jwt', 'authguard'],
-      createdAt: '2026.06.09',
-      updatedAt: '2026.06.09',
-    },
-    commentCount: 3,
-  },
-  {
-    post: {
-      id: 2,
-      title: 'React Router 상세 페이지 새로고침 시 404가 납니다',
-      content:
-        'Vite 개발 서버에서는 정상인데 배포 환경에서 /posts/12로 직접 접근하면 서버 404가 뜹니다. SPA fallback 설정을 어디에 둬야 할까요?',
-      author: { id: 2, nickname: 'frontendJin' },
-      tags: ['react', 'vite', 'router'],
-      createdAt: '2026.06.08',
-      updatedAt: '2026.06.08',
-    },
-    commentCount: 5,
-  },
-]
+const POST_PAGE_LIMIT = 10
+
+const initialMeta: PageMeta = {
+  page: 1,
+  limit: POST_PAGE_LIMIT,
+  totalItems: 0,
+  totalPages: 1,
+  hasNextPage: false,
+  hasPreviousPage: false,
+}
+
+function isPostSearchBy(value: FormDataEntryValue | null): value is PostSearchBy {
+  return value === 'all' || value === 'title' || value === 'content'
+}
 
 export function PostsPage() {
+  const [posts, setPosts] = useState<Post[]>([])
+  const [meta, setMeta] = useState<PageMeta>(initialMeta)
+  const [query, setQuery] = useState<PostsQuery>({
+    page: 1,
+    limit: POST_PAGE_LIMIT,
+    searchBy: 'all',
+  })
+  const [isLoading, setIsLoading] = useState(true)
+  const [errorMessage, setErrorMessage] = useState('')
+
+  useEffect(() => {
+    let isCurrent = true
+
+    async function fetchPosts() {
+      try {
+        setIsLoading(true)
+        setErrorMessage('')
+
+        const response = await getPosts(query)
+
+        if (!isCurrent) {
+          return
+        }
+
+        setPosts(response.items)
+        setMeta(response.meta)
+      } catch (error) {
+        if (!isCurrent) {
+          return
+        }
+
+        setPosts([])
+        setMeta(initialMeta)
+        setErrorMessage(
+          getErrorMessage(
+            error,
+            '질문 목록을 불러오지 못했습니다. 잠시 후 다시 시도해주세요.',
+          ),
+        )
+      } finally {
+        if (isCurrent) {
+          setIsLoading(false)
+        }
+      }
+    }
+
+    fetchPosts()
+
+    return () => {
+      isCurrent = false
+    }
+  }, [query])
+
+  const handleSearchSubmit: SubmitEventHandler<HTMLFormElement> = (event) => {
+    event.preventDefault()
+
+    const formData = new FormData(event.currentTarget)
+    const search = String(formData.get('search') ?? '').trim()
+    const tag = String(formData.get('tag') ?? '').trim()
+    const searchByEntry = formData.get('searchBy')
+    const searchBy = isPostSearchBy(searchByEntry) ? searchByEntry : 'all'
+
+    setQuery({
+      page: 1,
+      limit: POST_PAGE_LIMIT,
+      searchBy,
+      ...(search ? { search } : {}),
+      ...(tag ? { tag } : {}),
+    })
+  }
+
+  /*
+  setQuery에 함수를 넘기면 그 함수의 첫번째 인자로 현재 state값을 넣어준다.
+  즉, currentQuery에 현재 query state값을 넣어준다는 뜻
+  */
+  const movePage = (page: number) => {
+    setQuery((currentQuery) => ({
+      ...currentQuery,
+      page,
+    }))
+  }
+
+  const postListItems = posts.map((post) => ({ post }))
+
   return (
     <section className="pageSection">
       <PageHeader
@@ -47,17 +124,40 @@ export function PostsPage() {
         }
       />
 
-      <PostSearchBar />
-      <PostList items={samplePosts} />
+      <PostSearchBar
+        defaultSearch={query.search}
+        defaultSearchBy={query.searchBy}
+        defaultTag={query.tag}
+        onSubmit={handleSearchSubmit}
+      />
+      <ErrorMessage message={errorMessage} />
+      {isLoading ? (
+        <EmptyState
+          title="질문 목록을 불러오는 중입니다"
+          description="서버에서 최신 질문을 확인하고 있습니다."
+        />
+      ) : (
+        <PostList items={postListItems} />
+      )}
 
       <div className="paginationBar" aria-label="페이지네이션">
-        <button className="button button-secondary" type="button">
+        <Button
+          disabled={isLoading || !meta.hasPreviousPage}
+          onClick={() => movePage(meta.page - 1)}
+          variant="secondary"
+        >
           이전
-        </button>
-        <span>1 / 4</span>
-        <button className="button button-secondary" type="button">
+        </Button>
+        <span>
+          {meta.page} / {meta.totalPages}
+        </span>
+        <Button
+          disabled={isLoading || !meta.hasNextPage}
+          onClick={() => movePage(meta.page + 1)}
+          variant="secondary"
+        >
           다음
-        </button>
+        </Button>
       </div>
     </section>
   )
