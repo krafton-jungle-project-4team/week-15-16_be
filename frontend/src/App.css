@@ -473,9 +473,30 @@
   display: flex;
   align-items: center;
   justify-content: center;
+  flex-wrap: wrap;
   gap: 14px;
   color: var(--text);
   font-weight: 700;
+}
+
+.paginationPages {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.paginationButton {
+  min-width: 40px;
+  padding: 0 12px;
+}
+
+.paginationEllipsis {
+  display: inline-flex;
+  min-width: 28px;
+  justify-content: center;
+  color: var(--text);
 }
 
 .questionDetail {

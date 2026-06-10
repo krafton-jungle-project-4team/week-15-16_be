@@ -12,6 +12,9 @@ import type { PageMeta, Post, PostSearchBy, PostsQuery } from '../types/post'
 import { getErrorMessage } from '../utils/errorMessage'
 
 const POST_PAGE_LIMIT = 10
+const PAGE_EDGE_WINDOW = 4
+
+type PageItem = number | 'start-ellipsis' | 'end-ellipsis'
 
 const initialMeta: PageMeta = {
   page: 1,
@@ -24,6 +27,38 @@ const initialMeta: PageMeta = {
 
 function isPostSearchBy(value: FormDataEntryValue | null): value is PostSearchBy {
   return value === 'all' || value === 'title' || value === 'content'
+}
+
+function createPageItems(currentPage: number, totalPages: number): PageItem[] {
+  if (totalPages <= 7) {
+    return Array.from({ length: totalPages }, (_, index) => index + 1)
+  }
+
+  if (currentPage <= PAGE_EDGE_WINDOW) {
+    return [1, 2, 3, 4, 5, 'end-ellipsis', totalPages]
+  }
+
+  if (currentPage >= totalPages - PAGE_EDGE_WINDOW + 1) {
+    return [
+      1,
+      'start-ellipsis',
+      totalPages - 4,
+      totalPages - 3,
+      totalPages - 2,
+      totalPages - 1,
+      totalPages,
+    ]
+  }
+
+  return [
+    1,
+    'start-ellipsis',
+    currentPage - 1,
+    currentPage,
+    currentPage + 1,
+    'end-ellipsis',
+    totalPages,
+  ]
 }
 
 export function PostsPage() {
@@ -103,13 +138,21 @@ export function PostsPage() {
   즉, currentQuery에 현재 query state값을 넣어준다는 뜻
   */
   const movePage = (page: number) => {
-    setQuery((currentQuery) => ({
-      ...currentQuery,
-      page,
-    }))
+    const lastPage = Math.max(meta.totalPages, 1)
+    const nextPage = Math.min(Math.max(page, 1), lastPage)
+
+    setQuery((currentQuery) =>
+      currentQuery.page === nextPage
+        ? currentQuery
+        : {
+            ...currentQuery,
+            page: nextPage,
+          },
+    )
   }
 
   const postListItems = posts.map((post) => ({ post }))
+  const pageItems = createPageItems(meta.page, meta.totalPages)
 
   return (
     <section className="pageSection">
@@ -148,9 +191,25 @@ export function PostsPage() {
         >
           이전
         </Button>
-        <span>
-          {meta.page} / {meta.totalPages}
-        </span>
+        <div className="paginationPages">
+          {pageItems.map((pageItem) =>
+            typeof pageItem === 'number' ? (
+              <Button
+                aria-current={pageItem === meta.page ? 'page' : undefined}
+                className="paginationButton"
+                key={pageItem}
+                onClick={() => movePage(pageItem)}
+                variant={pageItem === meta.page ? 'primary' : 'secondary'}
+              >
+                {pageItem}
+              </Button>
+            ) : (
+              <span className="paginationEllipsis" key={pageItem}>
+                ...
+              </span>
+            ),
+          )}
+        </div>
         <Button
           disabled={isLoading || !meta.hasNextPage}
           onClick={() => movePage(meta.page + 1)}
