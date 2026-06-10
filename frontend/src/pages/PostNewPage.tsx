@@ -1,6 +1,7 @@
 import { useState, type SubmitEventHandler } from 'react'
-import { useNavigate } from 'react-router-dom'
+import { Navigate, useNavigate } from 'react-router-dom'
 import { createPost } from '../api/postsApi'
+import { EmptyState } from '../components/common/EmptyState'
 import { ErrorMessage } from '../components/common/ErrorMessage'
 import { PageHeader } from '../components/common/PageHeader'
 import { PostForm } from '../components/posts/PostForm'
@@ -10,7 +11,7 @@ import { parseTagNames } from '../utils/postForm'
 
 export function PostNewPage() {
   const navigate = useNavigate()
-  const { accessToken, isAuthenticated } = useAuth()
+  const { accessToken, isAuthenticated, isInitializing } = useAuth()
   const [errorMessage, setErrorMessage] = useState('')
   const [isSubmitting, setIsSubmitting] = useState(false)
 
@@ -56,6 +57,21 @@ export function PostNewPage() {
     } finally {
       setIsSubmitting(false)
     }
+  }
+
+  if (isInitializing) {
+    return (
+      <section className="pageSection">
+        <EmptyState
+          title="로그인 상태를 확인하는 중입니다"
+          description="질문 작성 권한을 확인하고 있습니다."
+        />
+      </section>
+    )
+  }
+
+  if (!isAuthenticated) {
+    return <Navigate to="/login" replace />
   }
 
   return (

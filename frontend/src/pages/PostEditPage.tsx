@@ -1,5 +1,5 @@
 import { useEffect, useState, type SubmitEventHandler } from 'react'
-import { Link, useNavigate, useParams } from 'react-router-dom'
+import { Link, Navigate, useNavigate, useParams } from 'react-router-dom'
 import { getPost, updatePost } from '../api/postsApi'
 import { EmptyState } from '../components/common/EmptyState'
 import { ErrorMessage } from '../components/common/ErrorMessage'
@@ -13,7 +13,7 @@ import { parseTagNames } from '../utils/postForm'
 export function PostEditPage() {
   const navigate = useNavigate()
   const { postId } = useParams()
-  const { accessToken, isAuthenticated } = useAuth()
+  const { accessToken, isAuthenticated, isInitializing, user } = useAuth()
   const parsedPostId = Number(postId)
   const isValidPostId = Number.isInteger(parsedPostId) && parsedPostId > 0
   const [post, setPost] = useState<Post | null>(null)
@@ -23,7 +23,7 @@ export function PostEditPage() {
   const [submitErrorMessage, setSubmitErrorMessage] = useState('')
 
   useEffect(() => {
-    if (!isValidPostId) {
+    if (!isValidPostId || isInitializing || !isAuthenticated) {
       return
     }
 
@@ -65,7 +65,7 @@ export function PostEditPage() {
     return () => {
       isCurrent = false
     }
-  }, [isValidPostId, parsedPostId])
+  }, [isAuthenticated, isInitializing, isValidPostId, parsedPostId])
 
   const handleSubmit: SubmitEventHandler<HTMLFormElement> = async (event) => {
     event.preventDefault()
@@ -129,6 +129,21 @@ export function PostEditPage() {
     )
   }
 
+  if (isInitializing) {
+    return (
+      <section className="pageSection">
+        <EmptyState
+          title="로그인 상태를 확인하는 중입니다"
+          description="질문 수정 권한을 확인하고 있습니다."
+        />
+      </section>
+    )
+  }
+
+  if (!isAuthenticated) {
+    return <Navigate to="/login" replace />
+  }
+
   if (isLoading) {
     return (
       <section className="pageSection">
@@ -150,6 +165,25 @@ export function PostEditPage() {
         />
         <div className="detailActions">
           <Link to="/posts" className="button button-secondary">
+            목록으로
+          </Link>
+        </div>
+      </section>
+    )
+  }
+
+  if (user?.id !== post.author.id) {
+    return (
+      <section className="pageSection">
+        <EmptyState
+          title="질문을 수정할 수 없습니다"
+          description="작성자 본인만 이 질문을 수정할 수 있습니다."
+        />
+        <div className="detailActions">
+          <Link to={`/posts/${post.id}`} className="button button-secondary">
+            상세로 돌아가기
+          </Link>
+          <Link to="/posts" className="button button-ghost">
             목록으로
           </Link>
         </div>
