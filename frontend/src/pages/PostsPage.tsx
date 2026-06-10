@@ -1,5 +1,5 @@
-import { useEffect, useState } from 'react'
-import { Link } from 'react-router-dom'
+import { useEffect, useMemo, useState } from 'react'
+import { Link, useSearchParams } from 'react-router-dom'
 import type { SubmitEventHandler } from 'react'
 import { getPosts } from '../api/postsApi'
 import { Button } from '../components/common/Button'
@@ -28,6 +28,55 @@ const initialMeta: PageMeta = {
 
 function isPostSearchBy(value: FormDataEntryValue | null): value is PostSearchBy {
   return value === 'all' || value === 'title' || value === 'content'
+}
+
+function getPositivePage(value: string | null) {
+  const page = Number(value)
+
+  return Number.isInteger(page) && page > 0 ? page : 1
+}
+
+function getPostSearchBy(value: string | null): PostSearchBy {
+  return value === 'title' || value === 'content' || value === 'all'
+    ? value
+    : 'all'
+}
+
+function getPostsQueryFromSearchParams(
+  searchParams: URLSearchParams,
+): PostsQuery {
+  const search = searchParams.get('search')?.trim()
+  const tag = searchParams.get('tag')?.trim()
+
+  return {
+    page: getPositivePage(searchParams.get('page')),
+    limit: POST_PAGE_LIMIT,
+    searchBy: getPostSearchBy(searchParams.get('searchBy')),
+    ...(search ? { search } : {}),
+    ...(tag ? { tag } : {}),
+  }
+}
+
+function getPostSearchParams(query: PostsQuery) {
+  const nextSearchParams = new URLSearchParams()
+
+  if (query.page && query.page > 1) {
+    nextSearchParams.set('page', String(query.page))
+  }
+
+  if (query.search) {
+    nextSearchParams.set('search', query.search)
+  }
+
+  if (query.searchBy && query.searchBy !== 'all') {
+    nextSearchParams.set('searchBy', query.searchBy)
+  }
+
+  if (query.tag) {
+    nextSearchParams.set('tag', query.tag)
+  }
+
+  return nextSearchParams
 }
 
 function createPageItems(currentPage: number, totalPages: number): PageItem[] {
@@ -64,13 +113,14 @@ function createPageItems(currentPage: number, totalPages: number): PageItem[] {
 
 export function PostsPage() {
   const { isAuthenticated } = useAuth()
+  const [searchParams, setSearchParams] = useSearchParams()
+  const searchParamsKey = searchParams.toString()
+  const query = useMemo(
+    () => getPostsQueryFromSearchParams(new URLSearchParams(searchParamsKey)),
+    [searchParamsKey],
+  )
   const [posts, setPosts] = useState<Post[]>([])
   const [meta, setMeta] = useState<PageMeta>(initialMeta)
-  const [query, setQuery] = useState<PostsQuery>({
-    page: 1,
-    limit: POST_PAGE_LIMIT,
-    searchBy: 'all',
-  })
   const [isLoading, setIsLoading] = useState(true)
   const [errorMessage, setErrorMessage] = useState('')
 
@@ -126,30 +176,28 @@ export function PostsPage() {
     const searchByEntry = formData.get('searchBy')
     const searchBy = isPostSearchBy(searchByEntry) ? searchByEntry : 'all'
 
-    setQuery({
+    setSearchParams(getPostSearchParams({
       page: 1,
       limit: POST_PAGE_LIMIT,
       searchBy,
       ...(search ? { search } : {}),
       ...(tag ? { tag } : {}),
-    })
+    }))
   }
 
-  /*
-  setQuery에 함수를 넘기면 그 함수의 첫번째 인자로 현재 state값을 넣어준다.
-  즉, currentQuery에 현재 query state값을 넣어준다는 뜻
-  */
   const movePage = (page: number) => {
     const lastPage = Math.max(meta.totalPages, 1)
     const nextPage = Math.min(Math.max(page, 1), lastPage)
 
-    setQuery((currentQuery) =>
-      currentQuery.page === nextPage
-        ? currentQuery
-        : {
-            ...currentQuery,
-            page: nextPage,
-          },
+    if (query.page === nextPage) {
+      return
+    }
+
+    setSearchParams(
+      getPostSearchParams({
+        ...query,
+        page: nextPage,
+      }),
     )
   }
 
@@ -172,6 +220,7 @@ export function PostsPage() {
       />
 
       <PostSearchBar
+        key={searchParamsKey}
         defaultSearch={query.search}
         defaultSearchBy={query.searchBy}
         defaultTag={query.tag}
