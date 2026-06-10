@@ -8,6 +8,7 @@ import { ErrorMessage } from '../components/common/ErrorMessage'
 import { PageHeader } from '../components/common/PageHeader'
 import { PostList } from '../components/posts/PostList'
 import { PostSearchBar } from '../components/posts/PostSearchBar'
+import { useAuth } from '../contexts/useAuth'
 import type { PageMeta, Post, PostSearchBy, PostsQuery } from '../types/post'
 import { getErrorMessage } from '../utils/errorMessage'
 
@@ -62,6 +63,7 @@ function createPageItems(currentPage: number, totalPages: number): PageItem[] {
 }
 
 export function PostsPage() {
+  const { isAuthenticated } = useAuth()
   const [posts, setPosts] = useState<Post[]>([])
   const [meta, setMeta] = useState<PageMeta>(initialMeta)
   const [query, setQuery] = useState<PostsQuery>({
@@ -161,9 +163,11 @@ export function PostsPage() {
         title="트러블슈팅 질문 목록"
         description="막힌 지점을 질문하고, 해결 과정을 답변으로 남기는 개발자 Q&A 게시판입니다."
         actions={
-          <Link to="/posts/new" className="button button-primary">
-            질문하기
-          </Link>
+          isAuthenticated ? (
+            <Link to="/posts/new" className="button button-primary">
+              질문하기
+            </Link>
+          ) : undefined
         }
       />
 

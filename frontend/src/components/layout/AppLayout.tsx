@@ -18,9 +18,9 @@ export function AppLayout() {
         </NavLink>
         <nav className="mainNav" aria-label="주요 메뉴">
           <NavLink to="/posts">질문 목록</NavLink>
-          <NavLink to="/posts/new">질문하기</NavLink>
           {isAuthenticated ? (
             <>
+              <NavLink to="/posts/new">질문하기</NavLink>
               <NavLink to="/me">{user?.nickname ?? '내 정보'}</NavLink>
               <button
                 className="navButton"

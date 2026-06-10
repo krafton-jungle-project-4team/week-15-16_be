@@ -17,7 +17,7 @@ import { getErrorMessage } from '../utils/errorMessage'
 export function PostDetailPage() {
   const navigate = useNavigate()
   const { postId } = useParams()
-  const { accessToken, isAuthenticated } = useAuth()
+  const { accessToken, isAuthenticated, user } = useAuth()
   const parsedPostId = Number(postId)
   const isValidPostId = Number.isInteger(parsedPostId) && parsedPostId > 0
   const [post, setPost] = useState<Post | null>(null)
@@ -201,6 +201,8 @@ export function PostDetailPage() {
     )
   }
 
+  const canManagePost = user?.id === post.author.id
+
   return (
     <section className="pageSection">
       <article className="questionDetail">
@@ -226,21 +228,23 @@ export function PostDetailPage() {
           )}
         </div>
 
-        <div className="detailActions">
-          <Link
-            to={`/posts/${post.id}/edit`}
-            className="button button-secondary"
-          >
-            수정
-          </Link>
-          <Button
-            disabled={isDeletingPost}
-            onClick={handleDeletePost}
-            variant="danger"
-          >
-            {isDeletingPost ? '삭제 중...' : '삭제'}
-          </Button>
-        </div>
+        {canManagePost ? (
+          <div className="detailActions">
+            <Link
+              to={`/posts/${post.id}/edit`}
+              className="button button-secondary"
+            >
+              수정
+            </Link>
+            <Button
+              disabled={isDeletingPost}
+              onClick={handleDeletePost}
+              variant="danger"
+            >
+              {isDeletingPost ? '삭제 중...' : '삭제'}
+            </Button>
+          </div>
+        ) : null}
         <ErrorMessage message={deleteErrorMessage} />
       </article>
 
