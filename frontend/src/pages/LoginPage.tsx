@@ -1,7 +1,41 @@
+import { useState, type SubmitEventHandler } from 'react'
+import { useNavigate } from 'react-router-dom'
+import { ApiClientError } from '../api/client'
 import { Button } from '../components/common/Button'
 import { PageHeader } from '../components/common/PageHeader'
+import { useAuth } from '../contexts/useAuth'
 
 export function LoginPage() {
+  const navigate = useNavigate() // React Router가 제공하는 페이지 이동 함수를 가져오는 Hook
+  const { loginWithCredentials } = useAuth()
+  const [errorMessage, setErrorMessage] = useState('')
+  const [isSubmitting, setIsSubmitting] = useState(false)
+
+  const handleSubmit: SubmitEventHandler<HTMLFormElement> = async (event) => {
+    event.preventDefault() // TS로 로그인 처리할 예정이니 브라우저의 기본 form 제출 동작을 막는 것
+
+    const formData = new FormData(event.currentTarget)
+    const email = String(formData.get('email') ?? '').trim()
+    const password = String(formData.get('password') ?? '')
+
+    if (!email || !password) {
+      setErrorMessage('이메일과 비밀번호를 모두 입력해주세요.')
+      return
+    }
+
+    try {
+      setIsSubmitting(true)
+      setErrorMessage('')
+
+      await loginWithCredentials({ email, password })
+      navigate('/posts') // /posts 페이지로 이동
+    } catch (error) {
+      setErrorMessage(getLoginErrorMessage(error))
+    } finally {
+      setIsSubmitting(false)
+    }
+  }
+
   return (
     <section className="pageSection narrowPage">
       <PageHeader
@@ -10,21 +44,42 @@ export function LoginPage() {
         description="질문 작성과 답변 등록을 위해 계정으로 로그인하세요."
       />
 
-      <form className="authForm">
+      <form className="authForm" onSubmit={handleSubmit}>
         <label className="fieldGroup">
           <span>이메일</span>
-          <input name="email" type="email" placeholder="you@example.com" />
+          <input
+            name="email"
+            type="email"
+            placeholder="you@example.com"
+            autoComplete="email"
+          />
         </label>
 
         <label className="fieldGroup">
           <span>비밀번호</span>
-          <input name="password" type="password" placeholder="8자 이상" />
+          <input
+            name="password"
+            type="password"
+            placeholder="8자 이상"
+            autoComplete="current-password"
+          />
         </label>
 
-        <Button variant="primary" type="submit">
-          로그인
+        {errorMessage ? <p className="formError">{errorMessage}</p> : null}
+        
+        {/* 로그인 요청 중일 떄는 다시 로그인 요청하지 못하게 버튼 비활성 */}
+        <Button variant="primary" type="submit" disabled={isSubmitting}> 
+          {isSubmitting ? '로그인 중...' : '로그인'}
         </Button>
       </form>
     </section>
   )
+}
+
+function getLoginErrorMessage(error: unknown) {
+  if (error instanceof ApiClientError) {
+    return error.message
+  }
+
+  return '로그인 중 오류가 발생했습니다. 잠시 후 다시 시도해주세요.'
 }

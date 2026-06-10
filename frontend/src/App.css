@@ -540,6 +540,16 @@
   text-align: left;
 }
 
+.formError {
+  padding: 12px;
+  border: 1px solid #ffb4aa;
+  border-radius: 6px;
+  color: #b42318;
+  background: #fff0ee;
+  font-size: 14px;
+  line-height: 1.5;
+}
+
 .profilePanel {
   display: grid;
   gap: 20px;
