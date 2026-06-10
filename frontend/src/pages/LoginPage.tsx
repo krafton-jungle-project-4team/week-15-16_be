@@ -1,13 +1,27 @@
 import { useState, type SubmitEventHandler } from 'react'
-import { useNavigate } from 'react-router-dom'
+import { useLocation, useNavigate } from 'react-router-dom'
 import { Button } from '../components/common/Button'
 import { ErrorMessage } from '../components/common/ErrorMessage'
 import { PageHeader } from '../components/common/PageHeader'
 import { useAuth } from '../contexts/useAuth'
 import { getErrorMessage } from '../utils/errorMessage'
 
+type LoginLocationState = {
+  from?: string
+}
+
+function getRedirectPath(state: unknown) {
+  const from =
+    state && typeof state === 'object'
+      ? (state as LoginLocationState).from
+      : undefined
+
+  return from?.startsWith('/') ? from : '/posts'
+}
+
 export function LoginPage() {
   const navigate = useNavigate() // React Router가 제공하는 페이지 이동 함수를 가져오는 Hook
+  const location = useLocation()
   const { loginWithCredentials } = useAuth()
   const [errorMessage, setErrorMessage] = useState('')
   const [isSubmitting, setIsSubmitting] = useState(false)
@@ -29,7 +43,7 @@ export function LoginPage() {
       setErrorMessage('')
 
       await loginWithCredentials({ email, password })
-      navigate('/posts') // /posts 페이지로 이동
+      navigate(getRedirectPath(location.state), { replace: true })
     } catch (error) {
       setErrorMessage(
         getErrorMessage(

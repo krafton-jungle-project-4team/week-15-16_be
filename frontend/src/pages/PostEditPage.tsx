@@ -1,5 +1,11 @@
 import { useEffect, useState, type SubmitEventHandler } from 'react'
-import { Link, Navigate, useNavigate, useParams } from 'react-router-dom'
+import {
+  Link,
+  Navigate,
+  useLocation,
+  useNavigate,
+  useParams,
+} from 'react-router-dom'
 import { getPost, updatePost } from '../api/postsApi'
 import { EmptyState } from '../components/common/EmptyState'
 import { ErrorMessage } from '../components/common/ErrorMessage'
@@ -12,6 +18,7 @@ import { parseTagNames } from '../utils/postForm'
 
 export function PostEditPage() {
   const navigate = useNavigate()
+  const location = useLocation()
   const { postId } = useParams()
   const { accessToken, isAuthenticated, isInitializing, user } = useAuth()
   const parsedPostId = Number(postId)
@@ -141,7 +148,13 @@ export function PostEditPage() {
   }
 
   if (!isAuthenticated) {
-    return <Navigate to="/login" replace />
+    return (
+      <Navigate
+        to="/login"
+        replace
+        state={{ from: `${location.pathname}${location.search}` }}
+      />
+    )
   }
 
   if (isLoading) {

@@ -1,5 +1,5 @@
 import { useState, type SubmitEventHandler } from 'react'
-import { Navigate, useNavigate } from 'react-router-dom'
+import { Navigate, useLocation, useNavigate } from 'react-router-dom'
 import { createPost } from '../api/postsApi'
 import { EmptyState } from '../components/common/EmptyState'
 import { ErrorMessage } from '../components/common/ErrorMessage'
@@ -11,6 +11,7 @@ import { parseTagNames } from '../utils/postForm'
 
 export function PostNewPage() {
   const navigate = useNavigate()
+  const location = useLocation()
   const { accessToken, isAuthenticated, isInitializing } = useAuth()
   const [errorMessage, setErrorMessage] = useState('')
   const [isSubmitting, setIsSubmitting] = useState(false)
@@ -71,7 +72,13 @@ export function PostNewPage() {
   }
 
   if (!isAuthenticated) {
-    return <Navigate to="/login" replace />
+    return (
+      <Navigate
+        to="/login"
+        replace
+        state={{ from: `${location.pathname}${location.search}` }}
+      />
+    )
   }
 
   return (
