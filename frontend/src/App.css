@@ -66,6 +66,24 @@
   background: var(--accent-bg);
 }
 
+.navButton {
+  display: inline-flex;
+  align-items: center;
+  min-height: 36px;
+  padding: 0 10px;
+  border: 0;
+  border-radius: 6px;
+  color: var(--text);
+  background: transparent;
+  font-size: 14px;
+  font-weight: 700;
+}
+
+.navButton:hover {
+  color: var(--accent);
+  background: var(--accent-bg);
+}
+
 .appMain {
   width: min(1120px, calc(100% - 40px));
   margin: 0 auto;
