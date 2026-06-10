@@ -1,5 +1,6 @@
 import type { SubmitEventHandler } from 'react'
 import type { Comment } from '../../types/comment'
+import { formatDateTime } from '../../utils/date'
 import { Button } from '../common/Button'
 
 type CommentItemProps = {
@@ -54,7 +55,7 @@ export function CommentItem({
 
       <footer className="commentFooter">
         <span>{comment.author.nickname}</span>
-        <span>{comment.createdAt}</span>
+        <span>{formatDateTime(comment.createdAt)}</span>
         {canManage && !isEditing ? (
           <span className="commentActions">
             <Button variant="ghost" onClick={onEdit}>
