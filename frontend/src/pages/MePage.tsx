@@ -17,7 +17,7 @@ export function MePage() {
       <PageHeader
         eyebrow="Profile"
         title="내 정보"
-        description="로그인한 사용자 정보를 확인하고 세션을 정리할 수 있습니다."
+        description=""
       />
 
       {isInitializing ? (

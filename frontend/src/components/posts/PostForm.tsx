@@ -53,7 +53,7 @@ export function PostForm({
           defaultValue={defaultTagText}
           placeholder="react, nestjs, jwt"
         />
-        <small>쉼표로 구분한 값을 직접 tagNames 배열로 변환해서 요청하세요.</small>
+        <small>태그는 쉼표로 구분해 입력해주세요.</small>
       </label>
 
       <div className="formActions">

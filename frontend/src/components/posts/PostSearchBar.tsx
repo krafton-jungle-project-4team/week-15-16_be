@@ -22,7 +22,6 @@ export function PostSearchBar({
         <input
           name="search"
           defaultValue={defaultSearch}
-          placeholder="예: NestJS JWT 401 오류"
         />
       </label>
 
@@ -37,7 +36,7 @@ export function PostSearchBar({
 
       <label className="fieldGroup tagFilterField">
         <span>태그</span>
-        <input name="tag" defaultValue={defaultTag} placeholder="react" />
+        <input name="tag" defaultValue={defaultTag}/>
       </label>
 
       <Button variant="primary" type="submit">
