@@ -1,3 +1,4 @@
+import type { SubmitEventHandler } from 'react'
 import type { Comment } from '../../types/comment'
 import { EmptyState } from '../common/EmptyState'
 import { CommentItem } from './CommentItem'
@@ -5,11 +6,25 @@ import { CommentItem } from './CommentItem'
 type CommentListProps = {
   comments: Comment[]
   canManageComment?: (comment: Comment) => boolean
+  editingCommentId?: number | null
+  submittingCommentId?: number | null
+  onCancelEdit?: () => void
+  onDeleteComment?: (comment: Comment) => void
+  onStartEdit?: (comment: Comment) => void
+  onSubmitEdit?: (
+    comment: Comment,
+  ) => SubmitEventHandler<HTMLFormElement>
 }
 
 export function CommentList({
   comments,
   canManageComment,
+  editingCommentId,
+  submittingCommentId,
+  onCancelEdit,
+  onDeleteComment,
+  onStartEdit,
+  onSubmitEdit,
 }: CommentListProps) {
   if (comments.length === 0) {
     return (
@@ -27,6 +42,12 @@ export function CommentList({
           key={comment.id}
           comment={comment}
           canManage={canManageComment?.(comment)}
+          isEditing={editingCommentId === comment.id}
+          isSubmitting={submittingCommentId === comment.id}
+          onCancelEdit={onCancelEdit}
+          onDelete={() => onDeleteComment?.(comment)}
+          onEdit={() => onStartEdit?.(comment)}
+          onSubmitEdit={onSubmitEdit?.(comment)}
         />
       ))}
     </div>

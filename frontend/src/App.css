@@ -453,6 +453,11 @@
   gap: 6px;
 }
 
+.commentEditForm {
+  display: grid;
+  gap: 12px;
+}
+
 .commentList {
   display: grid;
   gap: 12px;

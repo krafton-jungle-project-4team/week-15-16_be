@@ -1,6 +1,11 @@
 import { useEffect, useState, type SubmitEventHandler } from 'react'
 import { Link, useNavigate, useParams } from 'react-router-dom'
-import { createComment, getComments } from '../api/commentsApi'
+import {
+  createComment,
+  deleteComment,
+  getComments,
+  updateComment,
+} from '../api/commentsApi'
 import { deletePost, getPost } from '../api/postsApi'
 import { Button } from '../components/common/Button'
 import { EmptyState } from '../components/common/EmptyState'
@@ -25,8 +30,14 @@ export function PostDetailPage() {
   const [isLoading, setIsLoading] = useState(true)
   const [isDeletingPost, setIsDeletingPost] = useState(false)
   const [isSubmittingComment, setIsSubmittingComment] = useState(false)
+  const [editingCommentId, setEditingCommentId] = useState<number | null>(null)
+  const [submittingCommentId, setSubmittingCommentId] = useState<number | null>(
+    null,
+  )
   const [errorMessage, setErrorMessage] = useState('')
   const [commentErrorMessage, setCommentErrorMessage] = useState('')
+  const [commentManageErrorMessage, setCommentManageErrorMessage] =
+    useState('')
   const [deleteErrorMessage, setDeleteErrorMessage] = useState('')
 
   useEffect(() => {
@@ -101,6 +112,7 @@ export function PostDetailPage() {
     try {
       setIsSubmittingComment(true)
       setCommentErrorMessage('')
+      setCommentManageErrorMessage('')
 
       const createdComment = await createComment(
         parsedPostId,
@@ -119,6 +131,102 @@ export function PostDetailPage() {
       )
     } finally {
       setIsSubmittingComment(false)
+    }
+  }
+
+  const handleStartCommentEdit = (comment: Comment) => {
+    setEditingCommentId(comment.id)
+    setCommentManageErrorMessage('')
+  }
+
+  const handleCancelCommentEdit = () => {
+    setEditingCommentId(null)
+    setCommentManageErrorMessage('')
+  }
+
+  const handleSubmitCommentEdit =
+    (comment: Comment): SubmitEventHandler<HTMLFormElement> =>
+    async (event) => {
+      event.preventDefault()
+
+      if (!isAuthenticated || !accessToken) {
+        setCommentManageErrorMessage('답변을 수정하려면 먼저 로그인해주세요.')
+        return
+      }
+
+      const formData = new FormData(event.currentTarget)
+      const content = String(formData.get('content') ?? '').trim()
+
+      if (!content) {
+        setCommentManageErrorMessage('수정할 답변 내용을 입력해주세요.')
+        return
+      }
+
+      try {
+        setSubmittingCommentId(comment.id)
+        setCommentManageErrorMessage('')
+
+        const updatedComment = await updateComment(
+          comment.id,
+          { content },
+          accessToken,
+        )
+
+        setComments((currentComments) =>
+          currentComments.map((currentComment) =>
+            currentComment.id === updatedComment.id
+              ? updatedComment
+              : currentComment,
+          ),
+        )
+        setEditingCommentId(null)
+      } catch (error) {
+        setCommentManageErrorMessage(
+          getErrorMessage(
+            error,
+            '답변을 수정하지 못했습니다. 잠시 후 다시 시도해주세요.',
+          ),
+        )
+      } finally {
+        setSubmittingCommentId(null)
+      }
+    }
+
+  const handleDeleteComment = async (comment: Comment) => {
+    if (!isAuthenticated || !accessToken) {
+      setCommentManageErrorMessage('답변을 삭제하려면 먼저 로그인해주세요.')
+      return
+    }
+
+    const shouldDelete = window.confirm('이 답변을 삭제하시겠습니까?')
+
+    if (!shouldDelete) {
+      return
+    }
+
+    try {
+      setSubmittingCommentId(comment.id)
+      setCommentManageErrorMessage('')
+
+      await deleteComment(comment.id, accessToken)
+      setComments((currentComments) =>
+        currentComments.filter(
+          (currentComment) => currentComment.id !== comment.id,
+        ),
+      )
+
+      if (editingCommentId === comment.id) {
+        setEditingCommentId(null)
+      }
+    } catch (error) {
+      setCommentManageErrorMessage(
+        getErrorMessage(
+          error,
+          '답변을 삭제하지 못했습니다. 잠시 후 다시 시도해주세요.',
+        ),
+      )
+    } finally {
+      setSubmittingCommentId(null)
     }
   }
 
@@ -202,6 +310,7 @@ export function PostDetailPage() {
   }
 
   const canManagePost = user?.id === post.author.id
+  const canManageComment = (comment: Comment) => user?.id === comment.author.id
 
   return (
     <section className="pageSection">
@@ -260,7 +369,17 @@ export function PostDetailPage() {
           submitLabel={isSubmittingComment ? '등록 중...' : '답변 등록'}
         />
         <ErrorMessage message={commentErrorMessage} />
-        <CommentList comments={comments} />
+        <ErrorMessage message={commentManageErrorMessage} />
+        <CommentList
+          canManageComment={canManageComment}
+          comments={comments}
+          editingCommentId={editingCommentId}
+          onCancelEdit={handleCancelCommentEdit}
+          onDeleteComment={handleDeleteComment}
+          onStartEdit={handleStartCommentEdit}
+          onSubmitEdit={handleSubmitCommentEdit}
+          submittingCommentId={submittingCommentId}
+        />
       </section>
     </section>
   )
