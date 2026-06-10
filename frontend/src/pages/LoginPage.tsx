@@ -1,9 +1,10 @@
 import { useState, type SubmitEventHandler } from 'react'
 import { useNavigate } from 'react-router-dom'
-import { ApiClientError } from '../api/client'
 import { Button } from '../components/common/Button'
+import { ErrorMessage } from '../components/common/ErrorMessage'
 import { PageHeader } from '../components/common/PageHeader'
 import { useAuth } from '../contexts/useAuth'
+import { getErrorMessage } from '../utils/errorMessage'
 
 export function LoginPage() {
   const navigate = useNavigate() // React Router가 제공하는 페이지 이동 함수를 가져오는 Hook
@@ -30,7 +31,12 @@ export function LoginPage() {
       await loginWithCredentials({ email, password })
       navigate('/posts') // /posts 페이지로 이동
     } catch (error) {
-      setErrorMessage(getLoginErrorMessage(error))
+      setErrorMessage(
+        getErrorMessage(
+          error,
+          '로그인 중 오류가 발생했습니다. 잠시 후 다시 시도해주세요.',
+        ),
+      )
     } finally {
       setIsSubmitting(false)
     }
@@ -65,7 +71,7 @@ export function LoginPage() {
           />
         </label>
 
-        {errorMessage ? <p className="formError">{errorMessage}</p> : null}
+        <ErrorMessage message={errorMessage} />
         
         {/* 로그인 요청 중일 떄는 다시 로그인 요청하지 못하게 버튼 비활성 */}
         <Button variant="primary" type="submit" disabled={isSubmitting}> 
@@ -74,12 +80,4 @@ export function LoginPage() {
       </form>
     </section>
   )
-}
-
-function getLoginErrorMessage(error: unknown) {
-  if (error instanceof ApiClientError) {
-    return error.message
-  }
-
-  return '로그인 중 오류가 발생했습니다. 잠시 후 다시 시도해주세요.'
 }

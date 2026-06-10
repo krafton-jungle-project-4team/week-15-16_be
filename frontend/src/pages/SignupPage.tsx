@@ -1,9 +1,10 @@
 import { useState, type SubmitEventHandler } from 'react'
 import { useNavigate } from 'react-router-dom'
-import { ApiClientError } from '../api/client'
 import { Button } from '../components/common/Button'
+import { ErrorMessage } from '../components/common/ErrorMessage'
 import { PageHeader } from '../components/common/PageHeader'
 import { useAuth } from '../contexts/useAuth'
+import { getErrorMessage } from '../utils/errorMessage'
 
 export function SignupPage() {
   const navigate = useNavigate()
@@ -31,7 +32,12 @@ export function SignupPage() {
       await signupWithCredentials({ email, nickname, password })
       navigate('/login')
     } catch (error) {
-      setErrorMessage(getSignupErrorMessage(error))
+      setErrorMessage(
+        getErrorMessage(
+          error,
+          '회원가입 중 오류가 발생했습니다. 잠시 후 다시 시도해주세요.',
+        ),
+      )
     } finally {
       setIsSubmitting(false)
     }
@@ -75,7 +81,7 @@ export function SignupPage() {
           />
         </label>
 
-        {errorMessage ? <p className="formError">{errorMessage}</p> : null}
+        <ErrorMessage message={errorMessage} />
 
         <Button variant="primary" type="submit" disabled={isSubmitting}>
           {isSubmitting ? '가입 중...' : '회원가입'}
@@ -83,12 +89,4 @@ export function SignupPage() {
       </form>
     </section>
   )
-}
-
-function getSignupErrorMessage(error: unknown) {
-  if (error instanceof ApiClientError) {
-    return error.message
-  }
-
-  return '회원가입 중 오류가 발생했습니다. 잠시 후 다시 시도해주세요.'
 }
