@@ -277,7 +277,9 @@
   border: 1px solid var(--border);
   border-radius: 6px;
   background: var(--bg);
+  color: inherit;
   text-align: left;
+  text-decoration: none;
   transition:
     border-color 0.2s,
     box-shadow 0.2s;
@@ -288,25 +290,27 @@
   box-shadow: var(--shadow);
 }
 
+.postCard:hover .postCardTitle {
+  color: var(--accent);
+}
+
+.postCard article {
+  display: grid;
+  gap: 16px;
+}
+
 .postCardBody {
   display: grid;
   gap: 8px;
 }
 
-.postTitleLink {
+.postCardTitle {
   color: var(--text-h);
-  text-decoration: none;
-}
-
-.postTitleLink h2 {
   margin: 0;
   font-size: 21px;
   line-height: 1.35;
   letter-spacing: 0;
-}
-
-.postTitleLink:hover {
-  color: var(--accent);
+  transition: color 0.2s;
 }
 
 .postPreview {

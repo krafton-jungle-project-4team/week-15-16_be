@@ -13,25 +13,29 @@ export function PostCard({ post, commentCount }: PostCardProps) {
     post.content.length > 140 ? `${post.content.slice(0, 140)}...` : post.content
 
   return (
-    <article className="postCard">
-      <div className="postCardBody">
-        <Link to={`/posts/${post.id}`} className="postTitleLink">
-          <h2>{post.title}</h2>
-        </Link>
-        <p className="postPreview">{preview}</p>
-      </div>
+    <Link
+      aria-label={`${post.title} 상세 보기`}
+      className="postCard"
+      to={`/posts/${post.id}`}
+    >
+      <article>
+        <div className="postCardBody">
+          <h2 className="postCardTitle">{post.title}</h2>
+          <p className="postPreview">{preview}</p>
+        </div>
 
-      <div className="tagList" aria-label="기술 태그">
-        {post.tags.map((tag) => (
-          <TagBadge key={tag} name={tag} />
-        ))}
-      </div>
+        <div className="tagList" aria-label="기술 태그">
+          {post.tags.map((tag) => (
+            <TagBadge key={tag} name={tag} />
+          ))}
+        </div>
 
-      <PostMeta
-        author={post.author.nickname}
-        createdAt={post.createdAt}
-        commentCount={commentCount}
-      />
-    </article>
+        <PostMeta
+          author={post.author.nickname}
+          createdAt={post.createdAt}
+          commentCount={commentCount}
+        />
+      </article>
+    </Link>
   )
 }
